@@ -1,0 +1,25 @@
+e0_00_extrair_iwand.py — 2026-11-06 17:18:31
+Python 3.14.6
+Pasta dos brutos: C:\Users\Ivan\Desktop\HSPF\dados\00_brutos\iwand
+======================================================================
+ZIP: IWAND-Nitrogen-CSV.zip
+  tamanho compactado: 1.17 GB
+  calculando MD5 (compare com o valor da página do Zenodo)...
+  MD5 = e1a7ddafee9062834a118284653472a0
+  arquivos dentro do zip: 3759
+  tamanho descompactado: 2.92 GB
+  testando integridade (CRC)... pode levar alguns minutos
+  integridade OK
+  pasta-raiz resultante: C:\Users\Ivan\Desktop\HSPF\dados\00_brutos\iwand\IWAND-Nitrogen-CSV
+  já extraídos (serão pulados): 0
+  a extrair: 3759 arquivos, 2.92 GB
+  espaço livre no disco: 243.87 GB
+  conteúdo de IWAND-Nitrogen-CSV:
+    attributes                  2 arquivos  0.00 GB
+    climate_forcings         1877 arquivos  2.57 GB
+    in_situ_data                2 arquivos  0.04 GB
+    nitrogen_forcings        1877 arquivos  0.01 GB
+    watershed_boundary          1 arquivos  0.30 GB
+======================================================================
+RESULTADO: concluído sem erros
+log gravado em: C:\Users\Ivan\Desktop\HSPF\docs\logs\e0_00_extracao_20261106_171904.txt

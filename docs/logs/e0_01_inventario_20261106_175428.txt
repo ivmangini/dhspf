@@ -1,0 +1,51 @@
+e0_01_inventario.py — 2026-11-06 17:52:41
+Python 3.14.6 | pandas 3.0.3
+Pasta lida: C:\Users\Ivan\Desktop\HSPF\dados\00_brutos\iwand\IWAND-Nitrogen-CSV
+
+[1] POSTOS EM CADA FONTE
+  resumo de nitrato: 1877 linhas, 1877 Gauge-ID únicos
+  nitrato (registros)         1877 postos | faltam vs resumo de nitrato:    0 | a mais:    0  [OK]
+  atributos                   1877 postos | faltam vs resumo de nitrato:    0 | a mais:    0  [OK]
+  arquivos de clima           1877 postos | faltam vs resumo de nitrato:    0 | a mais:    0  [OK]
+  arquivos de N               1877 postos | faltam vs resumo de nitrato:    0 | a mais:    0  [OK]
+  limites (Watershed_Boundary.gpkg, camada 'Watershed_Boundary'): 1877 polígonos; colunas: ['fid', 'geom', 'Gauge-ID']
+  limites (Gauge-ID)          1877 postos | faltam vs resumo de nitrato:    0 | a mais:    0  [OK]
+
+[2] CLIMA (lendo todos os arquivos...)
+  calendário esperado: 1980-01-01 a 2023-12-31 = 16071 dias
+  colunas diferentes do esperado: 0 arquivos
+  nº de dias por arquivo: mín 16071, máx 16071
+  arquivos com dias faltando no calendário: 0
+  arquivos com datas repetidas: 0
+  arquivos com algum NaN: 0
+  NaN somados por variável: APCP=0, DLWRF=0, DSWRF=0, PRES=0, TMP=0, CONVfrac=0, UGRD=0, VGRD=0, SPFH=0, PEVAP=0, CAPE=0
+
+[3] FORÇANTES DE N
+  colunas diferentes do esperado: 0 arquivos
+  nº de anos: mín 44, máx 44; anos 1980–2023
+  arquivos com NaN: 0; com valor negativo: 13
+  (valores negativos podem ser legítimos em SURPLUS_N; checar na E3)
+
+[4] NITRATO
+  registros: 574767 | postos: 1877
+  datas: 1980-01-02 a 2023-08-07; datas ilegíveis: 0
+  duplicatas (mesmo posto e mesma data): 0
+  NaN: 0 | negativos: 21 | zeros: 22
+  percentis (mg-N/L): 1%=0.0025, 50%=0.2100, 99%=6.640, máx=216.960
+  postos em que nº de registros ≠ coluna Records do resumo: 0
+
+[5] ATRIBUTOS
+  dimensão: 1877 linhas × 94 colunas
+  Gauge-ID duplicados: 0
+  postos que dividem o COMID com outro posto: 272 (14.5%) em 127 COMIDs
+  Group (método de delimitação): I=188, II=45, III=249, IV=303, V=1092
+  agências (prefixo do Gauge-ID), 10 maiores: USGS=381, MNPCA=186, INSTOR_WQX=142, ARDEQH2O_WQX=126, 21SC60WQ_WQX=69, 21FLGW_WQX=59, UTAHDWQ_WQX=57, 21GAEPD_WQX=56, OREGONDEQ=55, CBP_WQX=54
+  nº de agências diferentes: 49
+  colunas com algum faltante: 1
+      Name                       209 faltantes
+  WSHDBDSqKM: mín 0.479, mediana 716.3, máx 2965241.0 km²
+  AreaSqKM: mín 0.000, mediana 4.2, máx 665.6 km²
+  ATENÇÃO: WSHDBDSqKM = área da bacia; AreaSqKM = só a área incremental do trecho NHDPlus.
+
+Tabela por posto: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e0_inventario\inventario_postos.csv (1877 linhas)
+log gravado em: C:\Users\Ivan\Desktop\HSPF\docs\logs\e0_01_inventario_20261106_175428.txt

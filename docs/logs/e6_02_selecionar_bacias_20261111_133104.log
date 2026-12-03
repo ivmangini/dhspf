@@ -1,0 +1,38 @@
+
+============================================================
+E6-02 — SELEÇÃO FINAL
+============================================================
+
+Entrada: 929 postos (E6-01)
+Excluídos (< 50 amostras): 18
+Selecionados: 911
+Índice numérico: 0 a 910
+
+─── FLAGS NOS SELECIONADOS ───
+  flag_vazao_negativa: 8 postos
+  flag_area_nao_conferida: 5 postos
+  flag_comid_compartilhado: 163 postos
+  flag_surplus_negativo: 1 postos
+  flag_balanco_n: 710 postos
+  flag_fertag_extremo: 1 postos
+
+─── AMOSTRAS DE NO3 LIMPO COM VAZÃO ───
+  min=50, p25=209, mediana=256, p75=334, max=2597
+  Total de amostras: 260926
+
+─── POR GRUPO ───
+  Grupo I: 178 postos
+  Grupo II: 36 postos
+  Grupo III: 204 postos
+  Grupo IV: 265 postos
+  Grupo V: 228 postos
+
+─── POR TIPO DE VAZÃO ───
+  pareado (E1b): 679 postos
+  vazão própria (E1a): 232 postos
+
+─── GRUPOS PARA K-FOLD ESPACIAL ───
+  Total de grupos: 825
+  COMIDs com >1 posto: 77
+  Postos em COMIDs compartilhados: 163
+  (Estes postos devem ir para o mesmo fold)

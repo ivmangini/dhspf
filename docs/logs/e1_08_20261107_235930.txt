@@ -1,0 +1,17 @@
+e1_08_lista_final_vazao.py — 2026-11-07 23:59:30
+Postos na entrada: 951 (vazão própria 253, pareados 698)
+Excluídos por motivo:
+  área IWAND × USGS difere > 10%: 20
+  sem nenhum dia com vazão: 2
+  (postos de vazão própria excluídos por área: 20; erro máx. entre eles 57%)
+
+LISTA FINAL DA E1: 929 postos de nitrato com vazão (233 com vazão própria + 696 pareados) | 801 estações
+  área não conferida (estação sem área no USGS): 5 postos
+  marcados p/ revisão na E6 por vazão negativa: 9 postos
+  erro de área na lista final: mediana 0.55%, máx 10.0%
+  amostras de nitrato com vazão no mesmo dia:
+    ≥  50:  912 postos | só dias medidos:  903
+    ≥ 100:  863 postos | só dias medidos:  852
+    ≥ 200:  762 postos | só dias medidos:  668
+
+Lista (todos os postos, com 'incluir' e 'motivo_exclusao'): C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e1_vazao\e1_08_lista_final_vazao.csv

@@ -1,0 +1,180 @@
+[22:08:19] ======================================================================
+[22:08:19] E4 passo 4 — Diagnóstico de limpeza do nitrato (corrigido)
+[22:08:19] ======================================================================
+[22:08:19] Lido: 574,767 registros, 1877 postos
+[22:08:19] Colunas: ['Gauge-ID', 'Date', 'Lat', 'Lon', 'State', 'Nitrate(mg-N/l)', 'valor_original', 'agencia', 'grupo', 'corrigido']
+[22:08:19] 
+── 1. NEGATIVOS ──
+[22:08:19] Registros negativos: 21
+[22:08:19]   Postos: 5
+[22:08:19]   Agências: ['CEDEN', 'BADRIVER_WQX']
+[22:08:19]   Grupos: ['assinatura_corrigir']
+[22:08:19]   Valores (corrigidos): min -2.8000, max -0.0170
+[22:08:19]   Valores (originais):  min -0.6328, max -0.0038
+[22:08:19]   Período: 2015-12-15 a 2022-05-26
+[22:08:19]     BADRIVER_WQX-BadElm: 1 reg, valor corr. [-0.2000, -0.2000], agência BADRIVER_WQX, grupo assinatura_corrigir
+[22:08:19]     CEDEN-305THU: 5 reg, valor corr. [-2.8000, -0.2400], agência CEDEN, grupo assinatura_corrigir
+[22:08:19]     CEDEN-314SYN: 1 reg, valor corr. [-0.0340, -0.0340], agência CEDEN, grupo assinatura_corrigir
+[22:08:19]     CEDEN-315ABU: 4 reg, valor corr. [-0.2800, -0.0170], agência CEDEN, grupo assinatura_corrigir
+[22:08:19]     CEDEN-315RIN: 10 reg, valor corr. [-0.0850, -0.0340], agência CEDEN, grupo assinatura_corrigir
+[22:08:19]   Salvo: e4_04_negativos.csv
+[22:08:19] 
+── 2. ZEROS ──
+[22:08:19] Registros com valor = 0: 22
+[22:08:19]   Postos: 12
+[22:08:19]   Zeros no original: 22
+[22:08:19]   Zeros por correção: 0
+[22:08:19]   Agências: {'11NPSWRD_WQX': 5, '1119USBR_WQX': 5, 'USGS': 5, 'AWRC': 3, 'BADRIVER_WQX': 3, '21NDHDWQ_WQX': 1}
+[22:08:19]   Grupos: {'assinatura_corrigir': 14, 'usgs_correto': 5, 'sem_assinatura': 3}
+[22:08:19]     1119USBR_WQX-MAL160: 5 zeros de 287 registros (1.7%), agência 1119USBR_WQX
+[22:08:19]     11NPSWRD_WQX-SEQU_CSU_008: 5 zeros de 367 registros (1.4%), agência 11NPSWRD_WQX
+[22:08:19]     21NDHDWQ_WQX-380008: 1 zeros de 351 registros (0.3%), agência 21NDHDWQ_WQX
+[22:08:19]     AWRC-TB: 1 zeros de 229 registros (0.4%), agência AWRC
+[22:08:19]     AWRC-WFWR: 2 zeros de 228 registros (0.9%), agência AWRC
+[22:08:19]     BADRIVER_WQX-MarGovt: 2 zeros de 227 registros (0.9%), agência BADRIVER_WQX
+[22:08:19]     BADRIVER_WQX-PotatoPRR: 1 zeros de 207 registros (0.5%), agência BADRIVER_WQX
+[22:08:19]     USGS-02273230: 1 zeros de 214 registros (0.5%), agência USGS
+[22:08:19]     USGS-02338660: 1 zeros de 316 registros (0.3%), agência USGS
+[22:08:19]     USGS-0423204920: 1 zeros de 410 registros (0.2%), agência USGS
+[22:08:19]     USGS-0423205025: 1 zeros de 1894 registros (0.1%), agência USGS
+[22:08:19]     USGS-07077500: 1 zeros de 233 registros (0.4%), agência USGS
+[22:08:19]   Salvo: e4_04_zeros.csv
+[22:08:19] 
+── 3. VALORES EXTREMOS (> 100.0 mg-N/L corrigido) ──
+[22:08:19] Registros > 100.0: 27
+[22:08:19]   Postos: 24
+[22:08:19]   Grupos: {'assinatura_corrigir': 21, 'verificado_corrigir': 5, 'sem_assinatura': 1}
+[22:08:19]   Top 10 valores:
+[22:08:19]     INSTOR_WQX-2010: 960.00 mg-N/L (orig 216.9600), 2004-05-24, grupo verificado_corrigir
+[22:08:19]     INSTOR_WQX-2235: 899.00 mg-N/L (orig 203.1740), 2007-03-14, grupo verificado_corrigir
+[22:08:19]     TCEQMAIN-11324: 892.00 mg-N/L (orig 201.5920), 1992-06-22, grupo assinatura_corrigir
+[22:08:19]     WIDNR_WQX-233002: 851.00 mg-N/L (orig 192.3260), 2002-04-30, grupo assinatura_corrigir
+[22:08:19]     WIDNR_WQX-173208: 826.00 mg-N/L (orig 186.6760), 2000-01-04, grupo assinatura_corrigir
+[22:08:19]     WIDNR_WQX-543001: 738.00 mg-N/L (orig 166.7880), 2002-04-30, grupo assinatura_corrigir
+[22:08:19]     UTAHDWQ_WQX-4996830: 509.00 mg-N/L (orig 115.0340), 2003-03-18, grupo assinatura_corrigir
+[22:08:19]     21FLGW_WQX-3515: 500.00 mg-N/L (orig 113.0000), 2004-09-01, grupo assinatura_corrigir
+[22:08:19]     21FLGW_WQX-3572: 470.00 mg-N/L (orig 106.2200), 2003-10-07, grupo assinatura_corrigir
+[22:08:19]     MNPCA-S001-326: 450.00 mg-N/L (orig 101.7000), 2008-05-07, grupo verificado_corrigir
+[22:08:19]   Salvo: e4_04_extremos.csv (27 registros)
+[22:08:19]   > 50.0: 303 registros em 47 postos
+[22:08:19]   > 100.0: 27 registros em 24 postos
+[22:08:19]   > 200: 15 registros em 15 postos
+[22:08:19]   > 500: 7 registros em 7 postos
+[22:08:19]   Já > 100.0 no original: 11 registros
+[22:08:19]   Ficaram > 100.0 só após ÷0.226: 16 registros
+[22:08:19] 
+── 4. LIMITES DE DETECÇÃO (mínimo repetido ≥ 10% dos registros) ──
+[22:08:19] Postos com ≥ 10% dos registros positivos = mínimo: 25
+[22:08:19]   Mínimos mais frequentes (top 15 postos):
+[22:08:19]     21FLSFWM_WQX-4206: mín 0.001130, 128/340 (37.6%), med 0.0041, ag 21FLSFWM_WQX
+[22:08:19]     21FLSFWM_WQX-4203: mín 0.001130, 118/333 (35.4%), med 0.0075, ag 21FLSFWM_WQX
+[22:08:19]     21FLSFWM_WQX-4199: mín 0.001130, 86/287 (30.0%), med 0.0106, ag 21FLSFWM_WQX
+[22:08:19]     21FLEECO_WQX-POWLGR81: mín 0.002260, 59/212 (27.8%), med 0.0055, ag 21FLEECO_WQX
+[22:08:19]     1119USBR_WQX-MAL160: mín 0.010000, 70/282 (24.8%), med 0.0300, ag 1119USBR_WQX
+[22:08:19]     MNPCA-S000-881: mín 0.100000, 62/268 (23.1%), med 0.4000, ag MNPCA
+[22:08:19]     21FLSFWM_WQX-17545: mín 0.001130, 73/316 (23.1%), med 0.0185, ag 21FLSFWM_WQX
+[22:08:19]     21FLEECO_WQX-10MIGR80: mín 0.002260, 47/220 (21.4%), med 0.0068, ag 21FLEECO_WQX
+[22:08:19]     21FLEECO_WQX-DEEPGR50: mín 0.002260, 46/224 (20.5%), med 0.0068, ag 21FLEECO_WQX
+[22:08:19]     21FLSFWM_WQX-8879: mín 0.001130, 62/341 (18.2%), med 0.0140, ag 21FLSFWM_WQX
+[22:08:19]     INSTOR_WQX-2277: mín 0.100000, 37/205 (18.0%), med 0.6000, ag INSTOR_WQX
+[22:08:19]     21FLEECO_WQX-40-32GR: mín 0.002260, 38/219 (17.4%), med 0.0094, ag 21FLEECO_WQX
+[22:08:19]     21FLSFWM_WQX-4329: mín 0.001130, 57/342 (16.7%), med 0.0336, ag 21FLSFWM_WQX
+[22:08:19]     21FLEECO_WQX-16-3GR: mín 0.002260, 36/221 (16.3%), med 0.0113, ag 21FLEECO_WQX
+[22:08:19]     INSTOR_WQX-2661: mín 0.100000, 30/210 (14.3%), med 0.3000, ag INSTOR_WQX
+[22:08:19]   Valores mínimos mais comuns entre esses postos:
+[22:08:19]     0.002260 mg-N/L → 10 postos (÷0.226 = 0.0100)
+[22:08:19]     0.001130 mg-N/L → 7 postos (÷0.226 = 0.0050)
+[22:08:19]     0.100000 mg-N/L → 4 postos (÷0.226 = 0.4425)
+[22:08:19]     0.020000 mg-N/L → 2 postos (÷0.226 = 0.0885)
+[22:08:19]     0.010000 mg-N/L → 1 postos (÷0.226 = 0.0442)
+[22:08:19]     0.002000 mg-N/L → 1 postos (÷0.226 = 0.0088)
+[22:08:19]   Salvo: e4_04_limites_deteccao.csv (1877 postos)
+[22:08:19] 
+── 5. OUTLIERS POR POSTO (MAD z-score em log10, |z| > 4.0) ──
+[22:08:20] Postos analisados (≥ 10 positivos): 1877
+[22:08:20] Postos com ≥ 1 outlier (|z| > 4.0): 1115
+[22:08:20] Total de outliers: 7270 (725 acima, 6545 abaixo)
+[22:08:20] Outliers severos (|z| > 6.0): 1825
+[22:08:20] 
+  Top 15 outliers mais extremos (por |z|):
+[22:08:20]     21FLGW_WQX-3531: 0.0040 mg-N/L, z=-29.3, med_posto=0.1300, 2018-10-16 00:00:00, assinatura_corrigir
+[22:08:20]     UTAHDWQ_WQX-4996830: 509.0000 mg-N/L, z=29.0, med_posto=0.2000, 2003-03-18 00:00:00, assinatura_corrigir
+[22:08:20]     WIDNR_WQX-233002: 851.0000 mg-N/L, z=27.8, med_posto=5.4500, 2002-04-30 00:00:00, assinatura_corrigir
+[22:08:20]     INSTOR_WQX-1915: 73.0000 mg-N/L, z=27.5, med_posto=1.0000, 1994-08-02 00:00:00, verificado_corrigir
+[22:08:20]     21FLGW_WQX-3531: 0.0070 mg-N/L, z=-24.6, med_posto=0.1300, 2018-11-14 00:00:00, assinatura_corrigir
+[22:08:20]     NJHDG-9: 0.0068 mg-N/L, z=-24.0, med_posto=0.5130, 2006-09-28 00:00:00, sem_assinatura
+[22:08:20]     21NCMONITORING-J6044500: 0.0100 mg-N/L, z=-22.6, med_posto=2.1800, 1999-08-10 00:00:00, assinatura_corrigir
+[22:08:20]     21FLGW_WQX-3531: 0.0090 mg-N/L, z=-22.5, med_posto=0.1300, 2013-08-19 00:00:00, assinatura_corrigir
+[22:08:20]     ARDEQH2O_WQX-WHI0067: 0.0230 mg-N/L, z=-22.1, med_posto=1.5800, 2002-09-17 00:00:00, verificado_corrigir
+[22:08:20]     ARDEQH2O_WQX-ARK0041: 0.0200 mg-N/L, z=-22.0, med_posto=3.5400, 2003-09-09 00:00:00, verificado_corrigir
+[22:08:20]     IL_EPA_WQX-BPJC-06: 0.0330 mg-N/L, z=-21.8, med_posto=9.5650, 2006-05-22 00:00:00, assinatura_corrigir
+[22:08:20]     ARDEQH2O_WQX-ARK0003: 0.0700 mg-N/L, z=-20.3, med_posto=3.7500, 2000-09-12 00:00:00, verificado_corrigir
+[22:08:20]     WIDNR_WQX-233001: 0.1070 mg-N/L, z=-20.3, med_posto=4.9900, 2003-08-18 00:00:00, assinatura_corrigir
+[22:08:20]     21FLGW_WQX-3531: 1.3000 mg-N/L, z=19.4, med_posto=0.1300, 2014-11-17 00:00:00, assinatura_corrigir
+[22:08:20]     CBP_WQX-PMS10: 0.0002 mg-N/L, z=-18.6, med_posto=0.2639, 1999-07-19 00:00:00, sem_assinatura
+[22:08:20]   Salvo: e4_04_outliers_mad.csv (7270 registros)
+[22:08:20] 
+── 6. RESUMO POR POSTO ──
+[22:08:22] Salvo: e4_04_resumo_por_posto.csv (1877 postos)
+[22:08:22] 
+Postos com algum problema: 539 de 1877
+[22:08:22]   negativo: 5 postos
+[22:08:22]   extremo>100: 24 postos
+[22:08:22]   lim_deteccao: 25 postos
+[22:08:22]   outlier_severo: 508 postos
+[22:08:22] 
+── 7. RESUMO GERAL ──
+[22:08:22] Salvo: e4_04_resumo_geral.csv
+[22:08:22]   total_registros: 574767
+[22:08:22]   total_postos: 1877
+[22:08:22]   negativos_registros: 21
+[22:08:22]   negativos_postos: 5
+[22:08:22]   zeros_registros: 22
+[22:08:22]   zeros_postos: 12
+[22:08:22]   extremos_acima_50_registros: 303
+[22:08:22]   extremos_acima_50_postos: 47
+[22:08:22]   extremos_acima_100_registros: 27
+[22:08:22]   extremos_acima_100_postos: 24
+[22:08:22]   lim_deteccao_postos: 25
+[22:08:22]   outliers_mad_registros: 7270
+[22:08:22]   outliers_mad_postos: 1115
+[22:08:22]   outliers_severos_registros: 1825
+[22:08:22]   postos_com_algum_problema: 539
+[22:08:22] 
+── 8. ESTATÍSTICAS DESCRITIVAS PÓS-CORREÇÃO ──
+[22:08:22] 
+  todos (574,767 registros):
+[22:08:22]     min: -2.800000
+[22:08:22]     p1: 0.003390
+[22:08:22]     p5: 0.018000
+[22:08:22]     p25: 0.157070
+[22:08:22]     p50: 0.500000
+[22:08:22]     p75: 1.854330
+[22:08:22]     p95: 7.800000
+[22:08:22]     p99: 15.200000
+[22:08:22]     max: 960.000000
+[22:08:22]     mean: 1.792589
+[22:08:22]     std: 4.825769
+[22:08:22] 
+  positivos (574,724 registros):
+[22:08:22]     min: 0.000113
+[22:08:22]     p1: 0.003390
+[22:08:22]     p5: 0.018000
+[22:08:22]     p25: 0.157447
+[22:08:22]     p50: 0.500000
+[22:08:22]     p75: 1.855000
+[22:08:22]     p95: 7.800000
+[22:08:22]     p99: 15.200000
+[22:08:22]     max: 960.000000
+[22:08:22]     mean: 1.792732
+[22:08:22]     std: 4.825919
+[22:08:22] 
+  Mediana das medianas por posto: 0.4925
+[22:08:22]   p25 das medianas: 0.1700
+[22:08:22]   p75 das medianas: 1.8100
+[22:08:22] 
+  Por grupo:
+[22:08:22]     assinatura_corrigir: 587 postos, mediana das medianas 0.5300, p25 0.2100, p75 1.3000
+[22:08:22]     sem_assinatura: 304 postos, mediana das medianas 0.0597, p25 0.0202, p75 0.1714
+[22:08:22]     usgs_correto: 381 postos, mediana das medianas 0.4930, p25 0.2193, p75 1.4275
+[22:08:22]     verificado_corrigir: 605 postos, mediana das medianas 1.6000, p25 0.3630, p75 3.8000

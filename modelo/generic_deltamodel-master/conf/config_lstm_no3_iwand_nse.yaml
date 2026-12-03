@@ -1,0 +1,211 @@
+# =============================================================================
+# config_lstm_no3_iwand.yaml — Projeto dHSPF, frente vazão observada: LSTM pura de NO3
+# (linha de base da tese; 2026-11-28)
+#
+# Cópia de config_dhspf_qobs_iwand.yaml (M3) com as MESMAS entradas da rede (19
+# forçantes: clima, N do gTREND, Q_TOT, Q_RAP_LH, Q_BAS_LH, Q_MARCA, NLOAD; 77 atributos),
+# mesma normalização das entradas (use_log_norm), mesma perda (RmseCombLoss), mesmo
+# otimizador, rho/warmup 365, LSTM 256/dropout 0,5, batch 400, 100 épocas e períodos.
+# Mudanças necessárias:
+#   - phy: null (a LSTM prevê no3_conc diretamente; out_size 1); data_sampler HydroSampler
+#     (o IwandSampler lê model.phy); multimodel_type: none.
+#   - flow_regime: null. Verificado em hydro_loader.py: com 'high' o alvo é normalizado e,
+#     no teste, denormalize_prediction multiplica a saída por prcp_mean (feito para
+#     vazão), o que estragaria o NO3; com null o alvo fica em mg/L e não há denormalização,
+#     e use_log_norm é respeitado (com 'high' ele é zerado), como no M3.
+# Diferença em relação ao baseline LSTM de vazão (config_lstm_iwand.yaml: NseBatchLoss,
+# batch 100, 300 épocas): aqui os hiperparâmetros seguem o M3, para a comparação isolar
+# a estrutura (física × rede).
+# Executar (PC): python -m dmg --config-name config_lstm_no3_iwand
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# VARIANTE _nse (2026-11-29): única mudança = perda NseBatchLoss (dMG), que divide o
+# erro quadrático de cada bacia por (desvio padrão do NO3 da bacia no treino + eps)^2.
+# Motivo: com RmseCombLoss, as 10% das bacias com NO3 > 5 mg/L respondiam por 59% do
+# erro quadrático e as 42% com NO3 < 0,5 mg/L por 2% (log da frente, 2026-11-29).
+# Verificado em nse_batch_loss.py: desvio por bacia = np.nanstd do alvo de treino
+# (aceita NaN); máscara de NaN no forward; eps = 0,1 (padrão; em mg/L, mantido:
+# ~resolução das medições baixas e evita pesos enormes em bacias com desvio ~0).
+# -----------------------------------------------------------------------------
+
+defaults:
+  - _self_
+  - hydra: settings
+  - observations: iwand_nitrogen_vo
+
+name: ${model.nn.name}
+
+
+## General -------------------------------#
+mode: train  # train, test, train_test, sim
+
+seed: 111111
+cache_states: False
+device: cuda
+gpu_id: 0
+
+data_loader: IwandLoader
+data_sampler: HydroSampler
+multimodel_type: none
+trainer: Trainer
+
+# Saídas (checkpoints em output_dir/model/, simulações em output_dir/sim/)
+output_dir: C:/Users/Ivan/Desktop/HSPF/modelo/saidas/n_vazao_obs/vo_10_lstm_no3_nse
+run_dir: C:/Users/Ivan/Desktop/HSPF/modelo/saidas/n_vazao_obs/vo_10_lstm_no3_nse/hydra
+model_dir: null
+
+
+## Training ------------------------------#
+train:
+  start_time: 1981/01/01
+  end_time: 2007/12/31
+  target: [no3_conc]
+  optimizer:
+    name: Adadelta
+  lr: 1.0
+  lr_scheduler:
+    name: none
+    step_size: 10
+    gamma: 0.5
+  loss_function:
+    name: NseBatchLoss
+    eps: 0.1
+
+  batch_size: 400  # δHBV: 100 (ver cabeçalho)
+  epochs: 100
+  start_epoch: 0
+  save_epoch: 5
+
+
+## Evaluation -------------------------------#
+test:
+  start_time: 2007/01/01
+  end_time: 2017/12/31
+  batch_size: 25
+  test_epoch: 50
+
+
+## Inference -------------------------------#
+sim:
+  start_time: 2007/01/01
+  end_time: 2017/12/31
+  batch_size: 25
+
+
+## Differentiable Model -----------------------------#
+model:
+  rho: 365
+  warmup: 365
+  use_log_norm: [PREC, Q_TOT, Q_RAP_LH, Q_BAS_LH, NLOAD]
+  output_unit: mm/d  # sem efeito no alvo no3_conc (só vazão)
+
+  flow_regime: null   # ver cabeçalho
+  phy: null
+
+  nn:
+    name: CudnnLstmModel  # LstmModel for CPU
+    out_size: 1
+    dropout: 0.5
+    hidden_size: 256
+
+    forcings: [
+      PREC,
+      GATMP,
+      DTMPG,
+      WINMOV,
+      SOLRAD,
+      PETINP,
+      DEP_N,
+      FERTAG_N,
+      FERTDEV_N,
+      FIX_N,
+      HUMAN_N,
+      LVST_N,
+      UPTAKE_N,
+      SURPLUS_N,
+      Q_TOT,
+      Q_RAP_LH,
+      Q_BAS_LH,
+      Q_MARCA,
+      NLOAD,
+    ]
+    attributes: [
+      AreaSqKM,
+      CAT_AGRICULTURE_2011,
+      CAT_AWCAVE,
+      CAT_BASIN_SLOPE,
+      CAT_BFI,
+      CAT_CLAYAVE,
+      CAT_DEVELOPED_2011,
+      CAT_ELEV_MEAN,
+      CAT_EVI_JAS_2012,
+      CAT_FOREST_2011,
+      CAT_KFACT,
+      CAT_NSEP2010,
+      CAT_OM,
+      CAT_PERMAVE,
+      CAT_POPDENS10,
+      CAT_ROCKDEP,
+      CAT_SALINAVE,
+      CAT_SANDAVE,
+      CAT_SILTAVE,
+      CAT_TILES_Early90s,
+      CAT_TWI,
+      CAT_WBM_AET,
+      CAT_WBM_PET,
+      CAT_WBM_PPT,
+      CAT_WBM_RUN,
+      CAT_WBM_SNW,
+      CAT_WBM_STO,
+      CAT_WBM_TAV,
+      CAT_WETLANDS_2011,
+      CAT_pH,
+      FTYPE_ArtificialPath,
+      FTYPE_CanalDitch,
+      FTYPE_StreamRiver,
+      Lat,
+      Lon,
+      STR_BANKFULL_DEPTH,
+      STR_BANKFULL_WIDTH,
+      STR_StreamOrde,
+      STR_Tidal,
+      TOT_AGRICULTURE_2011,
+      TOT_ALFALFA_2023,
+      TOT_AWCAVE,
+      TOT_BASIN_SLOPE,
+      TOT_BFI,
+      TOT_CLAYAVE,
+      TOT_CONTACT,
+      TOT_CORN_2023,
+      TOT_DEVELOPED_2011,
+      TOT_ELEV_MEAN,
+      TOT_EVI_JAS_2012,
+      TOT_FOREST_2011,
+      TOT_KFACT,
+      TOT_NDAMS2010,
+      TOT_NID_STORAGE2010,
+      TOT_NONALFALFA_2023,
+      TOT_NORM_STORAGE2010,
+      TOT_OM,
+      TOT_PERMAVE,
+      TOT_POPDENS10,
+      TOT_ROCKDEP,
+      TOT_SALINAVE,
+      TOT_SANDAVE,
+      TOT_SILTAVE,
+      TOT_SOYBEANS_2023,
+      TOT_TILES_Early90s,
+      TOT_TWI,
+      TOT_WBM_AET,
+      TOT_WBM_PET,
+      TOT_WBM_PPT,
+      TOT_WBM_RUN,
+      TOT_WBM_SNW,
+      TOT_WBM_STO,
+      TOT_WBM_TAV,
+      TOT_WETLANDS_2011,
+      TOT_WINTERWHEAT_2023,
+      TOT_pH,
+      WSHDBDSqKM,
+    ]

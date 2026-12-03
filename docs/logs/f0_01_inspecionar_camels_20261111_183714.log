@@ -1,0 +1,41 @@
+f0_01_inspecionar_camels  —  2026-11-11 18:37:14
+Python 3.12.15; numpy 2.5.4
+DIR_CAMELS = C:\Users\Ivan\Desktop\HSPF\dados\00_brutos\camels\1-camels
+
+Dias esperados 1980-10-01..2014-09-30: 12418
+
+[1] camels_daymetv2 (pickle)
+  tipo: tuple, len=3
+  forcings: shape=(671, 12418, 6) dtype=float64
+    NaN: 0.00%  min=-43.45  max=5.739e+04
+  target: shape=(671, 12418, 1) dtype=float64
+    NaN: 2.17%  min=0  max=1.24e+05
+  attributes: shape=(671, 35) dtype=float64
+    NaN: 0.11%  min=-16.5  max=2.579e+04
+  [OK ] forcings ndim=3
+  [OK ] forcings tempo = dias esperados
+  [OK ] forcings variáveis = 6
+  [OK ] target ndim=3
+  [OK ] target bacias = forcings
+  [OK ] target tempo = dias esperados
+  [OK ] attributes bacias = forcings
+  [OK ] attributes variáveis = 35
+  média por forçante (conferir ordem/unidade):
+    0 prcp   média=3.246
+    1 tmean  média=10.43
+    2 pet    média=2.932
+    3 dayl   média=4.319e+04
+    4 srad   média=340.7
+    5 vp     média=954.1
+
+[2] gage_id.npy
+  np.load sem allow_pickle: OK; shape=(671,) dtype=int64
+  primeiros: [1013500 1022500 1030500 1031500 1047000]
+
+[3] 531sub_id.txt
+  json.load: OK; tipo=list; n=531; primeiros=[1022500, 1031500, 1047000, 1052500, 1054200]
+  interseção com gage_id: 531 bacias
+  [OK ] interseção = 531
+
+RESULTADO GERAL: OK
+Log salvo em: C:\Users\Ivan\Desktop\HSPF\docs\logs\f0_01_inspecionar_camels_20261111_183714.log

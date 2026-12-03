@@ -1,0 +1,63 @@
+f1_01_preflight_dhspf_iwand  —  2026-11-17 23:37:40
+Python 3.12.15; torch 2.14.1+cu130; CUDA True; threads CPU 10
+overrides extras: []
+GPU: NVIDIA GeForce RTX 5050 Laptop GPU; VRAM total 7.93 GB
+
+[1] Config
+  observations: iwand_nitrogen
+  train: 1980/01/01 .. 2007/12/31
+  test : 2007/01/01 .. 2017/12/31
+  device: cuda:0; batch_size: 100; rho: 365; warmup: 365
+  output_dir: C:/Users/Ivan/Desktop/HSPF/modelo/saidas/fase1_preflight_dhspf
+  model_dir (checkpoints): C:/Users/Ivan/Desktop/HSPF/modelo/saidas/fase1_preflight_dhspf\model/
+  pretrained_model_dir: None
+
+[2] IwandLoader (treino e teste)
+  carregado em 13.8 s
+  x_phy          shape=(10227, 911, 3)
+  c_phy          shape=(911, 0)
+  x_nn           shape=(10227, 911, 3)
+  c_nn           shape=(911, 77)
+  xc_nn_norm     shape=(10227, 911, 80)
+  target         shape=(10227, 911, 1)
+  target (mm/d): NaN 27.31%  mediana 0.426  máx 241.5
+  teste x_phy      shape=(4018, 911, 3)
+  teste xc_nn_norm shape=(4018, 911, 80)
+  teste target     shape=(4018, 911, 1)
+  [OK ] 911 bacias
+  [OK ] treino = 10227 dias (1980-2007)
+  [OK ] teste = 4018 dias (2007-2017; 365 de aquecimento)
+  [OK ] alvo com 1 coluna (vazão)
+  [OK ] 77 atributos na rede, sem STR_QE_*
+  [OK ] forçantes HBV = [PREC, GATMP, PETINP]
+  [OK ] x_phy sem NaN
+  [OK ] GATMP em faixa de °C (média entre -10 e 30)
+  médias x_phy: PREC 2.753  GATMP 11.93  PETINP 4.312
+
+[3] Modelo δHSPF
+  classe carregada: dhspf.models.hspf.hspf.Hspf
+  nome: HSPF (SNOW+PWATER); nmul: 16; warmup: 365
+  parâmetros físicos aprendidos (22): ['AGWETP', 'AGWRC', 'BASETP', 'CEPSC', 'COVIND', 'DEEPFR', 'FOREST', 'INFEXP', 'INFILD', 'INFILT', 'INTFW', 'IRC', 'KMELT', 'LZETP', 'LZSN', 'MGMELT', 'MWATER', 'NSUR', 'SNOWCF', 'TBASE', 'TSNOW', 'UZSN']
+  dinâmicos: ['LZETP']; fixos: {'KVARY': 0.0, 'LSUR': 400.0, 'SLSUR': 0.001, 'PETMAX': 40.0, 'PETMIN': 35.0, 'FZG': 1.0, 'FZGL': 0.1, 'MELEV': 0.0, 'RDCSN': 0.15, 'SHADE': 0.0, 'SNOEVP': 0.1, 'CCFACT': 1.0}
+  papéis das forçantes: { prec: col 0, airtmp: col 1, pet: col 2 }
+  parâmetros treináveis da rede: 638,050
+  [OK ] classe Hspf (pacote dhspf)
+  [OK ] PET = PETINP (coluna 2)
+  [OK ] chuva = PREC (coluna 0)
+  [OK ] temperatura = GATMP (coluna 1)
+  [OK ] neve grau-dia (SNOPFG=1)
+  [OK ] sem IMPLND e sem PQUAL
+  [OK ] faixas TN6 (AGWRC [0.85, 0.999]; NSUR [0.05, 0.5])
+  [OK ] LZETP dinâmico
+  [OK ] warmup do modelo = 365
+
+[4] Uma iteração de treino
+  grade: n_bacias=911, iterações/época=1132, passos_tempo=10227
+  iteração 1: perda=1.2280; tempo=19.42 s; finita=True
+  iteração 2: perda=1.4289; tempo=13.20 s; finita=True
+  pred['streamflow'] shape=(365, 100, 1); target shape=(365, 100, 1)
+  pico de VRAM alocada: 5.53 GB; reservada: 6.16 GB
+  estimativa: 249.0 min/época; 415.1 h para 100 épocas (só treino, sem avaliação)
+
+RESULTADO: pre-flight concluído sem erro.
+Log salvo em: C:\Users\Ivan\Desktop\HSPF\docs\logs\f1_01_preflight_dhspf_iwand_20261117_233740.log

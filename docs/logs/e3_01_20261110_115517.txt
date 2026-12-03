@@ -1,0 +1,60 @@
+e3_01_diagnostico_nitrogenio.py — 2026-11-10 11:54:08
+Arquivos de N (.csv): 1877
+
+[1] CALENDÁRIO E FORMATO: problemas em 0 arquivos
+
+[2] ESTATÍSTICAS POR VARIÁVEL (1877 postos × 44 anos; unidade declarada: kg-N/ha/ano)
+ variavel    min    p1   p50   p99   max  media  n_negativos  n_zeros  postos_com_negativo
+    DEP_N  0.371  0.94  4.08 10.36 14.35   4.43            0        0                    0
+ FERTAG_N      0     0 10.25 93.72 633.8  21.58            0     4669                    0
+FERTDEV_N      0     0  0.27 20.83 70.75  1.703            0     3722                    0
+    FIX_N      0     0 4.111  85.6   135  15.81            0     4640                    0
+  HUMAN_N      0     0 1.492 71.28 145.4  6.759            0     1320                    0
+   LVST_N      0     0 11.79 103.2 221.8  17.98            0     4674                    0
+ UPTAKE_N      0     0 14.66 134.6 172.8  29.68            0     4622                    0
+SURPLUS_N -6.404 2.245 32.38 137.6 565.4  38.53           36        0                   13
+
+[3] VALORES NEGATIVOS: 36 (posto, variável, ano) em 13 postos
+                                           anos    min    max
+Gauge-ID              variavel                               
+21FLSFWM_WQX-G372     SURPLUS_N   2009–2015 (2) -0.917 -0.251
+21FLSFWM_WQX-S352     SURPLUS_N  2006–2023 (12) -3.854 -0.123
+21NDHDWQ_WQX-380008   SURPLUS_N   1990–1990 (1) -5.331 -5.331
+21NDHDWQ_WQX-380009   SURPLUS_N   1984–1990 (3) -2.652 -0.976
+21NDHDWQ_WQX-380153   SURPLUS_N   1984–1990 (3) -3.132 -0.457
+21NDHDWQ_WQX-380275   SURPLUS_N   1984–1990 (3) -4.057 -0.815
+21NDHDWQ_WQX-380276   SURPLUS_N   1984–1990 (3) -4.256 -0.895
+21NDHDWQ_WQX-380281   SURPLUS_N   1990–1990 (1) -5.296 -5.296
+21NDHDWQ_WQX-380284   SURPLUS_N   1990–1990 (1) -5.617 -5.617
+21NDHDWQ_WQX-384038   SURPLUS_N   1989–1989 (1) -2.597 -2.597
+21NDHDWQ_WQX-384120   SURPLUS_N   1983–1990 (4) -4.743 -0.087
+21NDHDWQ_WQX-385366   SURPLUS_N   1990–1990 (1) -6.404 -6.404
+OREGONDEQ-11489-ORDEQ SURPLUS_N   2000–2000 (1) -0.032 -0.032
+
+[4] BALANÇO SURPLUS = soma das 6 entradas − UPTAKE
+  resíduo máximo por posto: mediana 0.0090 | p99 0.1082 | max 50.2380
+  postos com resíduo ≤ 0,005 (arredondamento de 3 casas): 355 de 1877
+  maiores resíduos:
+                   Gauge-ID  residuo_balanco_max_abs
+               CBP_WQX-ELI2                   50.238
+      21FLEECO_WQX-10MIGR80                   16.014
+      21FLEECO_WQX-10MIGR91                   16.014
+               CBP_WQX-EBE1                    7.804
+              CBP_WQX-PMS21                    7.601
+      21FLEECO_WQX-BILLGR20                    5.382
+       21FLEECO_WQX-48-10GR                    5.135
+               CBP_WQX-WBE1                    3.177
+      21FLEECO_WQX-WHISGR10                    3.110
+THURSTONCOUNTY-EH-ELDGC0000                    2.540
+
+[5] 2018–2023 IGUAIS A 2017
+  sim: 1877 de 1877 postos
+
+[6] POR POSTO (média 1980–2023, kg-N/ha/ano)
+  entrada_total_media: p1 3.03 | p50 50.94 | p99 209.98 | max 456.49
+  uptake_medio: p1 0.00 | p50 14.56 | p99 118.33 | max 150.86
+  surplus_medio: p1 2.46 | p50 32.94 | p99 137.82 | max 305.63
+  tendencia_entrada_1980_2017_por_ano: p1 -1.22 | p50 0.10 | p99 2.89 | max 12.03
+  postos com SURPLUS médio < 0: 0
+
+Tabelas em C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e3_nitrogenio

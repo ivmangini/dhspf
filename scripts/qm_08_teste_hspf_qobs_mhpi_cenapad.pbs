@@ -1,0 +1,118 @@
+#!/bin/bash
+# =============================================================================
+# qm_08_teste_hspf_qobs_mhpi_cenapad.pbs — Projeto dHSPF, frente vazão MHPI (D34)
+# Avaliação (mode=test) de um checkpoint do HspfQobs treinado com a vazão δHBV2.0 (qm_07).
+# Cópia de scripts/vo_08_teste_hspf_qobs_cenapad.pbs (2026-11-28) com SÓ duas mudanças:
+#   - treino em modelo/saidas/n_vazao_mhpi/qm_07_<EXP>;
+#   - PKL padrão = modelo/saidas/n_vazao_mhpi/qm_06_pickle/iwand_nitrogen_qm.pkl.
+# A verificação final (NSE de NO3) é sobre as 911 bacias; a comparação qm × vo_07 nas
+# 733 bacias com MHPI é feita depois, no PC, a partir de sim/.
+# Teste 2007/01/01–2017/12/31; o dMG retira 365 dias de aquecimento -> 2008–2017.
+#
+# Variáveis (qsub -v): EXP (padrão M3), EPOCA (padrão 100), CONFIG, PKL,
+#   CKPT (prefixo do checkpoint; padrão hspfqobs; LSTM pura: cudnnlstmmodel; 2026-11-28).
+#   NMUL vem do experimento.txt; NMUL=none (sem física) não passa model.phy.nmul.
+# Submissão (no lovelace):
+#   qsub -q testegpu -N qm08_teste -l walltime=00:30:00 -j oe -v EXP=M3,EPOCA=100 \
+#        -o "$HOME/projetos/HSPF/docs/logs/qm_08_teste_M3_ep100.log" \
+#        "$HOME/projetos/HSPF/scripts/qm_08_teste_hspf_qobs_mhpi_cenapad.pbs"
+# =============================================================================
+
+set -uo pipefail
+trap 'echo "CODIGO_FINAL=$?"' EXIT
+
+# ---------------- caminhos (editar aqui) ----------------
+RAIZ="$HOME/projetos/HSPF"
+PY="$HOME/.conda/cenapad_miniconda3/envs/dhspf_cenapad/bin/python"
+EXP="${EXP:-M3}"
+TREINO="$RAIZ/modelo/saidas/n_vazao_mhpi/qm_07_${EXP}"
+EPOCA="${EPOCA:-100}"
+CONFIG="${CONFIG:-config_dhspf_qobs_iwand}"
+CKPT="${CKPT:-hspfqobs}"
+JOB="${PBS_JOBID:-manual_$(date +%Y%m%dT%H%M%S)}"
+SAIDA="$TREINO/teste_ep${EPOCA}_${JOB}"
+DADOS="$RAIZ/dados/02_modelo_input"
+PKL="${PKL:-$RAIZ/modelo/saidas/n_vazao_mhpi/qm_06_pickle/iwand_nitrogen_qm.pkl}"
+# ---------------------------------------------------------
+
+export OMP_NUM_THREADS="${NCPUS:-2}" MKL_NUM_THREADS="${NCPUS:-2}" OPENBLAS_NUM_THREADS="${NCPUS:-2}"
+
+echo "JOB=$JOB EXP=$EXP EPOCA=$EPOCA CONFIG=$CONFIG PKL=$PKL"
+echo "SAIDA=$SAIDA"
+date -Iseconds
+hostname
+
+# 1) Pré-condições ------------------------------------------------------------
+for f in "$TREINO/model/${CKPT}_ep${EPOCA}.pt" "$TREINO/model/normalization_statistics.json" \
+         "$TREINO/experimento.txt" \
+         "$PKL" "$DADOS/gage_id.npy" "$DADOS/folds.npy"; do
+    if [ ! -s "$f" ]; then echo "ERRO: arquivo ausente ou vazio: $f"; exit 2; fi
+done
+if [ -e "$SAIDA" ]; then echo "ERRO: pasta de saída já existe: $SAIDA"; exit 3; fi
+NMUL=$(sed -n 's/.*NMUL=\([0-9a-z]*\).*/\1/p' "$TREINO/experimento.txt")
+CFG_TREINO=$(sed -n 's/.*CONFIG=\([A-Za-z0-9_]*\).*/\1/p' "$TREINO/experimento.txt")
+if [ -n "$CFG_TREINO" ] && [ "$CFG_TREINO" != "$CONFIG" ]; then
+    echo "ERRO: treino usou CONFIG=$CFG_TREINO, pedido CONFIG=$CONFIG"; exit 2
+fi
+PKL_TREINO=$(sed -n 's/.*PKL=\([^ ]*\).*/\1/p' "$TREINO/experimento.txt")
+if [ -n "$PKL_TREINO" ] && [ "$PKL_TREINO" != "$PKL" ]; then
+    echo "ERRO: treino usou PKL=$PKL_TREINO, pedido PKL=$PKL"; exit 2
+fi
+if [ -z "$NMUL" ]; then echo "ERRO: NMUL não encontrado em $TREINO/experimento.txt"; exit 2; fi
+echo "experimento: $(cat "$TREINO/experimento.txt") -> model.phy.nmul=$NMUL"
+
+"$PY" - <<'EOF' || exit 4
+import torch, dmg, hydrodl2
+print("Torch:", torch.__version__, "| dMG:", dmg.__version__, "| hydrodl2:", hydrodl2.__version__)
+assert torch.cuda.is_available(), "CUDA indisponível"
+p = torch.cuda.get_device_properties(0)
+print("GPU:", p.name, "| Memória visível (GiB):", round(p.total_memory / 1024**3, 3))
+EOF
+
+# 2) Cópias para a pasta do job (originais preservados) ------------------------
+mkdir -p "$SAIDA/model" || exit 5
+cp "$TREINO/model/${CKPT}_ep${EPOCA}.pt" "$TREINO/model/normalization_statistics.json" "$SAIDA/model/" || exit 5
+sha256sum "$PKL" "$TREINO/model/${CKPT}_ep${EPOCA}.pt" "$SAIDA/model/"*
+
+# 3) Avaliação ----------------------------------------------------------------
+cd "$RAIZ/modelo/generic_deltamodel-master" || exit 6
+EXTRA=()
+[ "$NMUL" != "none" ] && EXTRA+=("model.phy.nmul=$NMUL")
+"$PY" -u -m dmg \
+    --config-name "$CONFIG" \
+    mode=test \
+    test.test_epoch=${EPOCA} \
+    device=cuda \
+    gpu_id=0 \
+    model_dir=null \
+    "output_dir=$SAIDA" \
+    "run_dir=$SAIDA/hydra_teste" \
+    "observations.data_path=$PKL" \
+    "observations.gage_info=$DADOS/gage_id.npy" \
+    "observations.folds_path=$DADOS/folds.npy" \
+    "${EXTRA[@]}"
+RC=$?
+echo "dmg terminou com código $RC"
+if [ "$RC" -ne 0 ]; then echo "ERRO: dmg saiu com código $RC"; exit 6; fi
+
+# 4) Verificação independente (NO3 esparso; dias com amostra) -----------------
+SAIDA="$SAIDA" "$PY" - <<'EOF' || exit 7
+import os, numpy as np
+s = os.environ["SAIDA"]
+c = np.load(os.path.join(s, "sim", "no3_conc.npy"))[..., 0]          # [dia, bacia]
+o = np.load(os.path.join(s, "sim", "no3_conc_obs.npy"))
+o = o[-c.shape[0]:]                                                    # tira o ano de aquecimento
+print("formas:", c.shape, o.shape, "| NaN na simulação:", int(np.isnan(c).sum()))
+assert c.shape == o.shape and c.shape[1] == 911
+m = np.isfinite(c) & np.isfinite(o)
+print(f"pares: {m.sum()}; RMSE {np.sqrt(np.mean((c[m]-o[m])**2)):.4f} mg/L; "
+      f"Pearson {np.corrcoef(c[m], o[m])[0,1]:.4f}")
+nse = []
+for j in range(c.shape[1]):
+    k = m[:, j]
+    if k.sum() >= 20 and o[k, j].std() > 0:
+        nse.append(1 - np.sum((c[k, j]-o[k, j])**2) / np.sum((o[k, j]-o[k, j].mean())**2))
+print(f"NSE por bacia (>=20 amostras): n={len(nse)} mediana={np.median(nse):.4f}")
+print("AVALIACAO_CONCLUIDA")
+EOF
+date -Iseconds

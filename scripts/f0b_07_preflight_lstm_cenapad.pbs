@@ -1,0 +1,42 @@
+#!/bin/bash
+# =============================================================================
+# f0b_07_preflight_lstm_cenapad.pbs — Projeto dHSPF, Fase 0b
+# Pre-flight do baseline LSTM pura no IWAND, no CENAPAD (GPU, fila testegpu).
+# Roda scripts/f0b_06_preflight_lstm_iwand.py (2 iterações, sem salvar modelo)
+# com os caminhos do servidor. Saídas auxiliares em modelo/saidas/fase0b_preflight_lstm/.
+#
+# Submissão (no lovelace):
+#   qsub -q testegpu -N pf_lstm_gpu -l walltime=00:30:00 -j oe \
+#        -o "$HOME/projetos/HSPF/docs/logs/f0b_07_preflight_lstm_pbs.log" \
+#        "$HOME/projetos/HSPF/scripts/f0b_07_preflight_lstm_cenapad.pbs"
+# =============================================================================
+
+set -uo pipefail
+trap 'echo "CODIGO_FINAL=$?"' EXIT
+
+RAIZ="$HOME/projetos/HSPF"
+PY="$HOME/.conda/cenapad_miniconda3/envs/dhspf_cenapad/bin/python"
+DADOS="$RAIZ/dados/02_modelo_input"
+
+NTHR="${NCPUS:-4}"
+export OMP_NUM_THREADS="$NTHR" MKL_NUM_THREADS="$NTHR" OPENBLAS_NUM_THREADS="$NTHR"
+
+echo "JOB=${PBS_JOBID:-manual} NCPUS=$NTHR"
+date -Iseconds
+hostname
+
+for f in "$DADOS/iwand_nitrogen.pkl" "$DADOS/gage_id.npy" "$DADOS/folds.npy" \
+         "$RAIZ/modelo/generic_deltamodel-master/src/dmg/core/data/loaders/iwand_loader.py" \
+         "$RAIZ/modelo/generic_deltamodel-master/conf/config_lstm_iwand.yaml" \
+         "$RAIZ/modelo/generic_deltamodel-master/conf/observations/iwand_nitrogen.yaml" \
+         "$RAIZ/scripts/f0b_06_preflight_lstm_iwand.py"; do
+    if [ ! -s "$f" ]; then echo "ERRO: ausente ou vazio: $f"; exit 2; fi
+done
+sha256sum "$DADOS/iwand_nitrogen.pkl"
+
+cd "$RAIZ/scripts" || exit 3
+"$PY" -u "$RAIZ/scripts/f0b_06_preflight_lstm_iwand.py" \
+    "observations.data_path=$DADOS/iwand_nitrogen.pkl" \
+    "observations.gage_info=$DADOS/gage_id.npy" \
+    "observations.folds_path=$DADOS/folds.npy"
+date -Iseconds

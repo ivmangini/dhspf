@@ -1,0 +1,35 @@
+f0_02_preflight_dhbv  —  2026-11-11 19:38:18
+Python 3.12.15; torch 2.14.1+cu130; CUDA True
+GPU: NVIDIA GeForce RTX 5050 Laptop GPU; VRAM total 7.93 GB
+
+[1] Config
+  observations: camels_671
+  train: 1980/10/01 .. 1995/09/30
+  test : 1995/10/01 .. 2010/09/30
+  device: cuda:0; batch_size: 100; rho: 365; warmup: 365
+  output_dir: C:/Users/Ivan/Desktop/HSPF/modelo/saidas/fase0_dhbv_camels671
+  model_dir (checkpoints): C:/Users/Ivan/Desktop/HSPF/modelo/saidas/fase0_dhbv_camels671\model/
+  pretrained_model_dir: None
+
+[2] HydroLoader (período de treino)
+FALHA: FileNotFoundError: [Errno 2] No such file or directory: 'C:/Users/Ivan/Desktop/HSPF/modelo/saidas/fase0_dhbv_camels671\\model/normalization_statistics.json'
+Traceback (most recent call last):
+  File "C:\Users\Ivan\Desktop\HSPF\scripts\f0_02_preflight_dhbv.py", line 99, in <module>
+    train_dataset = HydroLoader(config, test_split=True).train_dataset
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ivan\Desktop\HSPF\modelo\generic_deltamodel-master\src\dmg\core\data\loaders\hydro_loader.py", line 173, in __init__
+    self.load_dataset()
+  File "C:\Users\Ivan\Desktop\HSPF\modelo\generic_deltamodel-master\src\dmg\core\data\loaders\hydro_loader.py", line 198, in load_dataset
+    self._train_dataset = self._preprocess_data(scope='train')
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ivan\Desktop\HSPF\modelo\generic_deltamodel-master\src\dmg\core\data\loaders\hydro_loader.py", line 224, in _preprocess_data
+    self.load_norm_stats(x_nn, c_nn, target)
+  File "C:\Users\Ivan\Desktop\HSPF\modelo\generic_deltamodel-master\src\dmg\core\data\loaders\hydro_loader.py", line 522, in load_norm_stats
+    self.norm_stats = self._init_norm_stats(x_nn, c_nn, target)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ivan\Desktop\HSPF\modelo\generic_deltamodel-master\src\dmg\core\data\loaders\hydro_loader.py", line 576, in _init_norm_stats
+    with open(self.out_path, 'w') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:/Users/Ivan/Desktop/HSPF/modelo/saidas/fase0_dhbv_camels671\\model/normalization_statistics.json'
+
+Log salvo em: C:\Users\Ivan\Desktop\HSPF\docs\logs\f0_02_preflight_dhbv_20261111_193818.log

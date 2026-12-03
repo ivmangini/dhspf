@@ -1,0 +1,34 @@
+torch 2.14.1+cu130 | numpy 2.5.4 | cuda True
+......................................
+[HspfQobs CPU, 730 d x 200 basins x nmul 4] loop 0.903 s | vectorised 0.149 s | speed-up 6.1x
+.                                  [100%]
+============================== warnings summary ===============================
+tests/test_hspf_qobs.py::test_missing_nload_raises_in_M3_but_not_M1
+tests/test_hspf_qobs.py::test_gradients_finite_nonzero_each_parameter[M1]
+tests/test_hspf_qobs_vectorized.py::test_vectorized_equals_loop_mode_M1
+  C:\Users\Ivan\Desktop\HSPF\modelo\dhspf\src\dhspf\models\hspf\hspf_qobs.py:176: UserWarning: HspfQobs: provisional parameter bounds in use: ['AOQC', 'IOQC']
+    warnings.warn(f'HspfQobs: provisional parameter bounds in use: {sorted(prov)}')
+
+tests/test_hspf_qobs.py: 5 warnings
+tests/test_hspf_qobs_vectorized.py: 17 warnings
+  C:\Users\Ivan\Desktop\HSPF\modelo\dhspf\src\dhspf\models\hspf\hspf_qobs.py:176: UserWarning: HspfQobs: provisional parameter bounds in use: ['ACQOP', 'AOQC', 'IOQC', 'WSQOP']
+    warnings.warn(f'HspfQobs: provisional parameter bounds in use: {sorted(prov)}')
+
+tests/test_hspf_qobs.py::test_conc_no_flow_fill_value_for_dmg
+  C:\Users\Ivan\Desktop\HSPF\modelo\dhspf\tests\test_hspf_qobs.py:205: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+    assert float(c[[10, 11], 0].abs().max()) == 0.0
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================ slowest 10 durations =============================
+1.88s call     tests/test_hspf_qobs.py::test_equivalence_with_pqual_step
+1.13s call     tests/test_hspf_qobs_vectorized.py::test_performance_loop_vs_vectorized
+0.75s call     tests/test_hspf_qobs.py::test_float32_random_parameters_stay_finite
+0.56s call     tests/test_hspf_qobs_vectorized.py::test_vectorized_float32_error_not_larger_than_loop_float32
+0.40s call     tests/test_hspf_qobs.py::test_gradcheck_small
+0.28s call     tests/test_hspf_qobs.py::test_gradients_finite_nonzero_each_parameter[M3]
+0.11s call     tests/test_hspf_qobs_vectorized.py::test_vectorized_same_gradients_as_loop[None]
+0.10s call     tests/test_hspf_qobs_vectorized.py::test_vectorized_same_gradients_as_loop[dyn1]
+0.09s call     tests/test_hspf_qobs_vectorized.py::test_vectorized_equals_loop_random_params[dyn2-1]
+0.09s call     tests/test_hspf_qobs_vectorized.py::test_vectorized_equals_loop_random_params[None-1]
+39 passed, 167 deselected, 26 warnings in 8.76s

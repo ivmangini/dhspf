@@ -1,0 +1,14 @@
+e3_02_forcantes_n.py — 2026-11-10 12:52:08
+Postos (ordem da E2): 1877; anos: 1980–2023; dias: 16071
+Conferência (5 primeiros postos): |soma diária do ano − anual| máx = 1.54e-06 kg-N/ha
+
+MARCAS PARA A E6
+  postos com algum SURPLUS negativo: 13
+  postos com balanço que não fecha (> 0.005): 1522
+  postos com resíduo > 1 kg-N/ha/ano: 12
+
+Saídas em C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e3_nitrogenio:
+  e3_02_n_anual.npy  (2.5 MB)
+  e3_02_n_diario_uniforme.npy  (920.6 MB)
+  e3_02_marcas_por_posto.csv  (0.1 MB)
+  e3_02_metadados.json  (0.0 MB)

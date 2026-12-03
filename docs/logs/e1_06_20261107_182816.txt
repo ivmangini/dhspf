@@ -1,0 +1,63 @@
+e1_06_diagnostico_vazao.py — 2026-11-07 18:26:36
+Estações: 822 | postos de nitrato na lista: 951 | calendário: 16071 dias
+
+[1] TOTAL DE DIAS (todas as estações, 1980–2023)
+  registros diários: 10.142.329
+  vazio               54 dias (0.001%)
+  zero            48.524 dias (0.478%)
+  negativo         3.733 dias (0.037%)
+  provisorio         390 dias (0.004%)
+
+  qualificadores (dias em que aparece; um dia pode ter vários):
+    ESTIMATED                 774.628 dias (7.638%)
+    REVISED                    51.916 dias (0.512%)
+    ICE                        16.429 dias (0.162%)
+    FORCEINTERPOLATION          4.238 dias (0.042%)
+    EQUIP                       2.599 dias (0.026%)
+    UNAVAIL                     1.811 dias (0.018%)
+    BACKWATER                   1.394 dias (0.014%)
+    LESSTHAN                    1.154 dias (0.011%)
+    RATINGDEV                     803 dias (0.008%)
+    MAINT                         135 dias (0.001%)
+    DIFFDATUM                     129 dias (0.001%)
+    SEASONAL                      102 dias (0.001%)
+    DISCONTINUED                   91 dias (0.001%)
+    ZEROFLOW                       58 dias (0.001%)
+    UNKNOWNREGULATION              52 dias (0.001%)
+    BLWMIN                         32 dias (0.000%)
+    DRY                            31 dias (0.000%)
+    PUMP                           20 dias (0.000%)
+    TEST                           13 dias (0.000%)
+    GREATERTHAN                     9 dias (0.000%)
+    DAMFAILURE                      7 dias (0.000%)
+    NOTMAXGH                        7 dias (0.000%)
+    MAXDAILYMEAN                    2 dias (0.000%)
+    GHNOTASSCPKQ                    2 dias (0.000%)
+    PARTIAL_RECORD                  2 dias (0.000%)
+    EVENT                           1 dias (0.000%)
+    DATUMCHANGE                     1 dias (0.000%)
+    REGULATED                       1 dias (0.000%)
+
+[2] POR ESTAÇÃO
+  com dados: 821 | sem dados: 1
+  com mais de uma série: 2 | com dias repetidos: 2 → ['USGS-03333700', 'USGS-04084445']
+  dias com valor: mediana 15705; estações com o calendário completo (16.071): 351
+  estações com alguma lacuna no meio da série: 252; maior lacuna (mediana entre as que têm): 366 dias
+  estações com lacuna > 30 dias: 167
+  estações com lacuna > 365 dias: 128
+  estações com valor negativo: 17 (total 3733 dias); com zero: 114 (total 48524 dias)
+  estações com mais dias negativos: USGS-02231289=682.0, USGS-02167705=655.0, USGS-02301719=582.0, USGS-04095380=579.0, USGS-04082400=324.0, USGS-04087170=225.0, USGS-04191058=217.0, USGS-04087142=109.0
+
+[3] EFEITO DE CADA REGRA NOS POSTOS DE NITRATO
+  (amostras de nitrato com vazão válida NO MESMO DIA, por posto)
+                                                                    cenario  mediana_amostras  postos_>=50  postos_>=200
+                                        0_nada removido (só valores vazios)             256.0          932           784
+                                                               1_remove ICE             254.0          932           782
+                                    2_remove ICE, EQUIP, UNAVAIL, BACKWATER             254.0          931           781
+                                                3_remove todos os ESTIMATED             232.0          922           685
+4_remove ESTIMATED + ICE + EQUIP + UNAVAIL + BACKWATER + FORCEINTERPOLATION             232.0          922           682
+  (dos 951 postos da lista da E1b; no cenário 0 estes números substituem o 'teto' da E1a/E1b)
+
+Tabelas: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e1_vazao\e1_06_diagnostico_por_estacao.csv
+        C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e1_vazao\e1_06_cenarios_limpeza.csv
+        C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e1_vazao\e1_06_amostras_mesmo_dia_por_posto.csv

@@ -1,0 +1,43 @@
+e1_01_postos_usgs_vazao.py — 2026-11-06 18:55:05 | MODO_TESTE=False
+
+Postos USGS- no IWAND: 381
+  lote 1: 50 postos...
+    96 séries retornadas
+  lote 2: 50 postos...
+    136 séries retornadas
+  lote 3: 50 postos...
+    107 séries retornadas
+  lote 4: 50 postos...
+    121 séries retornadas
+  lote 5: 50 postos...
+    82 séries retornadas
+  lote 6: 50 postos...
+    117 séries retornadas
+  lote 7: 50 postos...
+    141 séries retornadas
+  lote 8: 31 postos...
+    47 séries retornadas
+
+Resposta crua gravada: C:\Users\Ivan\Desktop\HSPF\dados\00_brutos\nwis\metadados_series_00060_20261106.csv (847 séries)
+Séries de vazão média diária listadas: 272 em 272 postos
+Postos com mais de uma série diária (ex.: sublocações): 0
+Postos com série diária listada, mas SEM período (begin/end vazios): 2
+Séries diárias por valor de 'primary': Primary=271
+Postos só com vazão instantânea (sem média diária): 7
+
+RESUMO (postos USGS- do IWAND)
+  total: 381
+  com vazão média diária no mesmo posto: 270
+  sem: 111
+  anos de vazão em 1980–2023 (mediana): 34.3
+
+  Postos que sobram por nº mínimo de amostras de nitrato COM vazão no mesmo dia-período:
+    >=  50 amostras: 253
+    >= 100 amostras: 253
+    >= 150 amostras: 250
+    >= 200 amostras: 239
+    >=  50% das amostras dentro do período de vazão: 246
+    >=  90% das amostras dentro do período de vazão: 226
+    >= 100% das amostras dentro do período de vazão: 182
+
+Tabela: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e1_vazao\e1_01_usgs_mesmo_posto.csv

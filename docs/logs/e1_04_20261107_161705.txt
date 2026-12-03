@@ -1,0 +1,24 @@
+e1_04_selecionar_pares.py — 2026-11-07 16:08:59 | MODO_TESTE=False
+Regra: ≤ 10 km, área ±10%, ≥ 50 amostras, sem ['ST-TS']; ≤ 1.0 km aceito direto; acima, rede NLDI (UT + DM, 30 km)
+
+[1] Vazão no próprio posto (E1a): 270 postos; com ≥ 50 amostras: 253
+
+[2] Postos com ao menos uma candidata pela regra: 709 (788 pares candidatos)
+  melhor candidata a ≤ 1.0 km (aceita direto): 461 postos
+  melhor candidata a > 1.0 km (conferir rede): 248 postos (~496 consultas ao NLDI)
+
+[3] RESULTADO DA CONFERÊNCIA (todos os pares avaliados)
+conferencia
+aceito direto (≤ 1 km)                                 461
+rede: confirmada rio acima                             183
+rede: confirmada rio abaixo                             54
+rede: NÃO encontrada (outro rio ou fora do alcance)     12
+
+  postos pareados: 698 | postos que perderam todas as candidatas: 11
+  pareados por Group: II=17, III=209, IV=266, V=206
+  estações usadas: 612 | servem a mais de um posto: 69 (atendendo 155 postos)
+
+[4] LISTA FINAL PARA A E1c: 951 postos de nitrato com vazão (253 no próprio posto + 698 pareados) | 822 séries de vazão a baixar
+
+Conferência: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e1_vazao\e1_04_conferencia_rede.csv
+Lista: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e1_vazao\e1_04_lista_vazao.csv

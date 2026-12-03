@@ -1,0 +1,37 @@
+f0_02_preflight_dhbv  —  2026-11-11 19:41:55
+Python 3.12.15; torch 2.14.1+cu130; CUDA True
+GPU: NVIDIA GeForce RTX 5050 Laptop GPU; VRAM total 7.93 GB
+
+[1] Config
+  observations: camels_671
+  train: 1980/10/01 .. 1995/09/30
+  test : 1995/10/01 .. 2010/09/30
+  device: cuda:0; batch_size: 100; rho: 365; warmup: 365
+  output_dir: C:/Users/Ivan/Desktop/HSPF/modelo/saidas/fase0_preflight
+  model_dir (checkpoints): C:/Users/Ivan/Desktop/HSPF/modelo/saidas/fase0_preflight\model/
+  pretrained_model_dir: None
+
+[2] HydroLoader (período de treino)
+  carregado em 3.0 s
+  x_phy          shape=(5478, 671, 3)
+  c_phy          shape=(671, 0)
+  x_nn           shape=(5478, 671, 3)
+  c_nn           shape=(671, 35)
+  xc_nn_norm     shape=(5478, 671, 38)
+  target         shape=(5478, 671, 1)
+  target (mm/d): NaN 3.85%  mediana 0.473  máx 205.1
+
+[3] Modelo δHBV
+  parâmetros treináveis da rede: 590,290
+  parâmetros dinâmicos HBV: {'Hbv': ['parBETA', 'parBETAET']}
+
+[4] Uma iteração de treino
+  grade: n_bacias=671, iterações/época=431, passos_tempo=5478
+  iteração 1: perda=1.8598; tempo=20.94 s; finita=True
+  iteração 2: perda=2.3414; tempo=4.09 s; finita=True
+  pred['streamflow'] shape=(365, 100, 1); target shape=(365, 100, 1)
+  pico de VRAM alocada: 1.77 GB; reservada: 2.24 GB
+  estimativa: 29.4 min/época; 48.9 h para 100 épocas (só treino, sem avaliação)
+
+RESULTADO: pre-flight concluído sem erro.
+Log salvo em: C:\Users\Ivan\Desktop\HSPF\docs\logs\f0_02_preflight_dhbv_20261111_194155.log

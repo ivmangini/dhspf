@@ -1,0 +1,45 @@
+2026-11-11 12:24:28,300  INFO      Lendo C:\Users\Ivan\Desktop\HSPF\dados\00_brutos\iwand\IWAND-Nitrogen-CSV\attributes\Basin_Attributes.csv
+2026-11-11 12:24:28,331  INFO      Shape original: (1877, 94)
+2026-11-11 12:24:28,331  INFO      Separando metadados: ['Gauge-ID', 'Name', 'State', 'COMID', 'HubDist', 'Group']
+2026-11-11 12:24:28,331  INFO      Metadados: 6 colunas
+2026-11-11 12:24:28,331  INFO      Features numéricas iniciais: 87
+2026-11-11 12:24:28,347  INFO      Zero NaN em features numéricas — OK
+2026-11-11 12:24:28,347  INFO      One-hot de STR_FTYPE (referência: Connector)
+2026-11-11 12:24:28,347  INFO      Classes: ['ArtificialPath', 'CanalDitch', 'Connector', 'StreamRiver']
+2026-11-11 12:24:28,347  INFO      Contagem: {'StreamRiver': 1343, 'ArtificialPath': 507, 'CanalDitch': 23, 'Connector': 4}
+2026-11-11 12:24:28,347  INFO      Removida coluna de referência: FTYPE_Connector
+2026-11-11 12:24:28,347  INFO      Dummies criadas: ['FTYPE_ArtificialPath', 'FTYPE_CanalDitch', 'FTYPE_StreamRiver']
+2026-11-11 12:24:28,347  INFO      Total de features (ordenadas): 90
+2026-11-11 12:24:28,347  INFO      Features: ['AreaSqKM', 'CAT_AGRICULTURE_2011', 'CAT_AWCAVE', 'CAT_BASIN_SLOPE', 'CAT_BFI', 'CAT_CLAYAVE', 'CAT_DEVELOPED_2011', 'CAT_ELEV_MEAN', 'CAT_EVI_JAS_2012', 'CAT_FOREST_2011', 'CAT_KFACT', 'CAT_NSEP2010', 'CAT_OM', 'CAT_PERMAVE', 'CAT_POPDENS10', 'CAT_ROCKDEP', 'CAT_SALINAVE', 'CAT_SANDAVE', 'CAT_SILTAVE', 'CAT_TILES_Early90s', 'CAT_TWI', 'CAT_WBM_AET', 'CAT_WBM_PET', 'CAT_WBM_PPT', 'CAT_WBM_RUN', 'CAT_WBM_SNW', 'CAT_WBM_STO', 'CAT_WBM_TAV', 'CAT_WETLANDS_2011', 'CAT_pH', 'FTYPE_ArtificialPath', 'FTYPE_CanalDitch', 'FTYPE_StreamRiver', 'Lat', 'Lon', 'STR_BANKFULL_DEPTH', 'STR_BANKFULL_WIDTH', 'STR_QE_01', 'STR_QE_02', 'STR_QE_03', 'STR_QE_04', 'STR_QE_05', 'STR_QE_06', 'STR_QE_07', 'STR_QE_08', 'STR_QE_09', 'STR_QE_10', 'STR_QE_11', 'STR_QE_12', 'STR_QE_MA', 'STR_StreamOrde', 'STR_Tidal', 'TOT_AGRICULTURE_2011', 'TOT_ALFALFA_2023', 'TOT_AWCAVE', 'TOT_BASIN_SLOPE', 'TOT_BFI', 'TOT_CLAYAVE', 'TOT_CONTACT', 'TOT_CORN_2023', 'TOT_DEVELOPED_2011', 'TOT_ELEV_MEAN', 'TOT_EVI_JAS_2012', 'TOT_FOREST_2011', 'TOT_KFACT', 'TOT_NDAMS2010', 'TOT_NID_STORAGE2010', 'TOT_NONALFALFA_2023', 'TOT_NORM_STORAGE2010', 'TOT_OM', 'TOT_PERMAVE', 'TOT_POPDENS10', 'TOT_ROCKDEP', 'TOT_SALINAVE', 'TOT_SANDAVE', 'TOT_SILTAVE', 'TOT_SOYBEANS_2023', 'TOT_TILES_Early90s', 'TOT_TWI', 'TOT_WBM_AET', 'TOT_WBM_PET', 'TOT_WBM_PPT', 'TOT_WBM_RUN', 'TOT_WBM_SNW', 'TOT_WBM_STO', 'TOT_WBM_TAV', 'TOT_WETLANDS_2011', 'TOT_WINTERWHEAT_2023', 'TOT_pH', 'WSHDBDSqKM']
+2026-11-11 12:24:28,347  INFO      Salvo: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e5_atributos\e5_atributos.npy  shape=(1877, 90)  dtype=float32  0.7 MB
+2026-11-11 12:24:28,363  INFO      Salvo mapeamento: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e5_atributos\e5_atributos_selecionados.csv  (90 features)
+2026-11-11 12:24:28,363  INFO      Features por categoria:
+categoria
+Climate/Water Balance        27
+Soil                         20
+Land Cover                   15
+Hydrology                     7
+Hydrological Modification     5
+Topography                    4
+Population                    3
+Stream (one-hot)              3
+Metadata                      2
+Stream                        2
+Reach Area                    1
+Watershed Area                1
+2026-11-11 12:24:28,363  INFO      Salvo metadados: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e5_atributos\e5_metadados.csv  (6 colunas)
+2026-11-11 12:24:28,426  INFO      Salvo resumo: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e5_atributos\e5_resumo_atributos.csv
+2026-11-11 12:24:28,426  INFO      ============================================================
+2026-11-11 12:24:28,426  INFO      VERIFICAÇÕES FINAIS
+2026-11-11 12:24:28,426  INFO      ============================================================
+2026-11-11 12:24:28,426  INFO      [OK] Ordem dos Gauge-ID preservada (mesma do CSV original)
+2026-11-11 12:24:28,426  INFO      [OK] Array: (1877, 90) (1877 bacias × 90 features)
+2026-11-11 12:24:28,426  INFO      [OK] Zero NaN e Inf no array final
+2026-11-11 12:24:28,426  INFO      [OK] Lat no índice 33, Lon no índice 34
+2026-11-11 12:24:28,426  INFO      [OK] 3 colunas one-hot de STR_FTYPE
+2026-11-11 12:24:28,426  INFO      [OK] 1.877 bacias, mesma ordem do inventário original
+2026-11-11 12:24:28,426  INFO      [OK] dtype=float32
+2026-11-11 12:24:28,426  INFO      ============================================================
+2026-11-11 12:24:28,426  INFO      E5 passo 1 CONCLUÍDO: 1877 bacias × 90 features
+2026-11-11 12:24:28,426  INFO      Saídas em: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e5_atributos
+2026-11-11 12:24:28,426  INFO      Log em: C:\Users\Ivan\Desktop\HSPF\docs\logs\e5_01_preparar_atributos_20261111_122428.log

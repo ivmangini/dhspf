@@ -1,0 +1,24 @@
+f0_02_preflight_dhbv  —  2026-11-11 19:03:04
+Python 3.12.15; torch 2.14.1+cu130; CUDA True
+GPU: NVIDIA GeForce RTX 5050 Laptop GPU; VRAM total 7.93 GB
+
+[1] Config
+  observations: camels_671_local
+  train: 1980/10/01 .. 1995/09/30
+  test : 1995/10/01 .. 2010/09/30
+  device: cuda:0; batch_size: 100; rho: 365; warmup: 365
+  output_dir: C:/Users/Ivan/Desktop/HSPF/modelo/saidas/fase0_dhbv_camels671
+  model_dir (checkpoints): C:/Users/Ivan/Desktop/HSPF/modelo/saidas/fase0_dhbv_camels671\model/
+  pretrained_model_dir: None
+
+[2] HydroLoader (período de treino)
+FALHA: ValueError: Data source 'camels_671_local' not supported.
+Traceback (most recent call last):
+  File "C:\Users\Ivan\Desktop\HSPF\scripts\f0_02_preflight_dhbv.py", line 99, in <module>
+    train_dataset = HydroLoader(config, test_split=True).train_dataset
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ivan\Desktop\HSPF\modelo\generic_deltamodel-master\src\dmg\core\data\loaders\hydro_loader.py", line 157, in __init__
+    raise ValueError(f"Data source '{self.data_name}' not supported.")
+ValueError: Data source 'camels_671_local' not supported.
+
+Log salvo em: C:\Users\Ivan\Desktop\HSPF\docs\logs\f0_02_preflight_dhbv_20261111_190304.log

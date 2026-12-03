@@ -1,0 +1,83 @@
+#!/bin/bash
+# =============================================================================
+# f0b_08_treino_lstm_iwand_cenapad.pbs — Projeto dHSPF, Fase 0b
+# Treino do baseline LSTM pura (vazão) nas 911 bacias IWAND, 300 épocas, num só
+# job (pre-flight 1040750.ada: 0,03 s/iteração, ~3,2 h estimadas; walltime 24 h).
+#
+# Config: conf/config_lstm_iwand.yaml (hiperparâmetros de example/conf/config_lstm.yaml),
+# mode=train. Avaliação de teste em job separado.
+# Requer a correção do warmup em src/dmg/models/wrappers/nn_model.py (2026-11-17).
+# Checkpoints: output_dir/model/cudnnlstmmodel_epN.pt a cada save_epoch (50).
+#
+# Submissão (no lovelace):
+#   qsub -q miggpu24h -N iw_lstm_300 -l walltime=24:00:00 -j oe \
+#        -o "$HOME/projetos/HSPF/docs/logs/f0b_08_treino_lstm_pbs.log" \
+#        "$HOME/projetos/HSPF/scripts/f0b_08_treino_lstm_iwand_cenapad.pbs"
+# =============================================================================
+
+set -uo pipefail
+trap 'echo "CODIGO_FINAL=$?"' EXIT
+
+RAIZ="$HOME/projetos/HSPF"
+PY="$HOME/.conda/cenapad_miniconda3/envs/dhspf_cenapad/bin/python"
+DMG="$RAIZ/modelo/generic_deltamodel-master"
+DADOS="$RAIZ/dados/02_modelo_input"
+# 2026-11-24: PKL e SUF opcionais (qsub -v). Teste de PET de Hamon: PKL=iwand_nitrogen_hamon.pkl SUF=_hamon
+PKL="${PKL:-iwand_nitrogen.pkl}"
+SUF="${SUF:-}"
+SAIDA="$RAIZ/modelo/saidas/fase0b_lstm_iwand${SUF}"
+MODELOS="$SAIDA/model"
+EPOCAS=300
+JOB="${PBS_JOBID:-manual}"
+
+export OMP_NUM_THREADS="${NCPUS:-8}" MKL_NUM_THREADS="${NCPUS:-8}" OPENBLAS_NUM_THREADS="${NCPUS:-8}"
+
+echo "JOB=$JOB EPOCAS=$EPOCAS PKL=$PKL SAIDA=$SAIDA NCPUS=${NCPUS:-?}"
+date -Iseconds
+hostname
+
+# ---- verificações antes do treino -------------------------------------------
+for f in "$DADOS/$PKL" "$DADOS/gage_id.npy" "$DADOS/folds.npy" \
+         "$DMG/src/dmg/core/data/loaders/iwand_loader.py" \
+         "$DMG/conf/config_lstm_iwand.yaml" "$DMG/conf/observations/iwand_nitrogen.yaml"; do
+    if [ ! -s "$f" ]; then echo "ERRO: ausente ou vazio: $f"; exit 2; fi
+done
+if ! grep -q "self.config.get('warmup', self.config.get('model'" "$DMG/src/dmg/models/wrappers/nn_model.py"; then
+    echo "ERRO: correção do warmup ausente em nn_model.py"; exit 2
+fi
+if ls "$MODELOS"/cudnnlstmmodel_ep*.pt >/dev/null 2>&1; then
+    echo "ERRO: já existem checkpoints em $MODELOS (não sobrescrever)"; exit 2
+fi
+sha256sum "$DADOS/$PKL"
+
+"$PY" - <<'EOF' || exit 3
+import torch
+assert torch.cuda.is_available(), "CUDA indisponível"
+p = torch.cuda.get_device_properties(0)
+print(f"GPU: {p.name}; VRAM {p.total_memory/1e9:.2f} GB; torch {torch.__version__}")
+EOF
+
+# ---- treino -------------------------------------------------------------------
+cd "$DMG" || exit 3
+"$PY" -u -m dmg --config-name config_lstm_iwand \
+    mode=train \
+    "output_dir=$SAIDA" \
+    "run_dir=$SAIDA/hydra/$JOB" \
+    model_dir=null \
+    "observations.data_path=$DADOS/$PKL" \
+    "observations.gage_info=$DADOS/gage_id.npy" \
+    "observations.folds_path=$DADOS/folds.npy"
+echo "dmg retornou $?"
+
+# ---- verificações depois do treino (o dMG pode capturar exceções e sair 0) ----
+for f in "$MODELOS/cudnnlstmmodel_ep${EPOCAS}.pt" "$MODELOS/normalization_statistics.json"; do
+    if [ ! -s "$f" ]; then echo "ERRO: não encontrado após o treino: $f"; exit 4; fi
+done
+sha256sum "$MODELOS/cudnnlstmmodel_ep${EPOCAS}.pt" "$MODELOS/normalization_statistics.json"
+ULT=$(awk -F, 'NR>1 && $1+0>m {m=$1+0} END {print m+0}' "$SAIDA/training_log.csv")
+echo "última época no training_log.csv: $ULT"
+if [ "$ULT" -ne "$EPOCAS" ]; then echo "ERRO: log termina na época $ULT, esperado $EPOCAS"; exit 5; fi
+NBAD=$(awk -F, 'NR>1 && ($3=="nan" || $3=="inf" || $3=="-inf")' "$SAIDA/training_log.csv" | wc -l)
+echo "lotes com perda não finita: $NBAD"
+echo "TREINO_CONCLUIDO: épocas 1–$EPOCAS"
+date -Iseconds

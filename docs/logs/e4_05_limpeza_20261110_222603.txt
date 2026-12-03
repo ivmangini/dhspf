@@ -1,0 +1,36 @@
+[22:25:59] ======================================================================
+[22:25:59] E4 passo 5 — Limpeza do nitrato
+[22:25:59] ======================================================================
+[22:25:59] Lido: 574,767 registros, 1877 postos
+[22:25:59] D1. Negativos → NaN: 21 registros
+[22:25:59] D2. Zeros → NaN: 22 registros
+[22:25:59] D3. Extremos > 100.0 → NaN: 27 registros em 24 postos
+[22:25:59] D4. Limites de detecção: 25 postos marcados, 1239 registros com censurado=True
+[22:25:59] D5. Calculando z-scores MAD em log10 por posto...
+[22:26:00] D5. Outliers MAD: 7250 com |z| > 4.0, 1806 severos (|z| > 6.0)
+[22:26:00]     z_mad preenchido em 574697 registros
+[22:26:00] 
+── RESUMO FINAL ──
+[22:26:00] Registros totais:     574,767
+[22:26:00] → NaN (removidos):    70 (21 neg + 22 zero + 27 extremo)
+[22:26:00] → Válidos:            574,697
+[22:26:00] → Com censurado=True: 1239
+[22:26:00] → Com |z_mad| > 4:    7250
+[22:26:00] → Com |z_mad| > 6:    1806
+[22:26:00] 
+Estatísticas NO3_limpo (válidos):
+[22:26:00]   n: 574,697
+[22:26:00]   min: 0.000113
+[22:26:00]   p1: 0.003390
+[22:26:00]   p25: 0.157333
+[22:26:00]   p50: 0.500000
+[22:26:00]   p75: 1.851000
+[22:26:00]   p99: 15.200000
+[22:26:00]   max: 98.000000
+[22:26:00]   mean: 1.774459
+[22:26:00] 
+Mediana das medianas por posto: 0.4925
+[22:26:00] Postos sem nenhum registro válido após limpeza: 0
+[22:26:01] 
+Salvo: e4_05_resumo_limpeza.csv (1877 postos)
+[22:26:03] Salvo: WQP_US_NO3_limpo.csv (574,767 registros)

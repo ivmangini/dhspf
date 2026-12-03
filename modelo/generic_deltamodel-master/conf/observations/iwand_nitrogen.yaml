@@ -1,0 +1,132 @@
+# iwand_nitrogen.yaml — Projeto dHSPF, Fase 0b (baselines de vazão no IWAND)
+# Usado com data_loader: IwandLoader (src/dmg/core/data/loaders/iwand_loader.py).
+# Contrato dos dados: claude/dhspf_interface_dados_modelo.md (projeto).
+# Pickle: (forcings [911,16071,14], target [911,16071,2], attributes [911,90]), float32.
+# Caminhos do PC; no CENAPAD sobrescrever observations.data_path e gage_info na linha de comando.
+
+name: iwand_nitrogen   # aceito só pelo IwandLoader
+data_path: C:/Users/Ivan/Desktop/HSPF/dados/02_modelo_input/iwand_nitrogen.pkl
+gage_info: C:/Users/Ivan/Desktop/HSPF/dados/02_modelo_input/gage_id.npy   # object/strings; não usado nesta versão
+folds_path: C:/Users/Ivan/Desktop/HSPF/dados/02_modelo_input/folds.npy    # D17; teste espacial ainda não implementado
+subset_path: null
+
+area_name: WSHDBDSqKM      # área da bacia (km2); exigida pelo flow_conversion do HydroLoader
+prcp_mean_name: TOT_WBM_PPT  # usado só por modelos sem física (LSTM)
+target_unit: mm/d          # vazão já em mm/dia -> conversão nula
+
+start_time: 1980/01/01
+end_time: 2023/12/31
+
+# Alvos do pickle, em ordem, e tradução do nome usado em train.target
+all_targets: [q_mm_dia, NO3_mgNL]
+target_map:
+  streamflow: q_mm_dia
+
+all_forcings: [
+  PREC,
+  GATMP,
+  DTMPG,
+  WINMOV,
+  SOLRAD,
+  PETINP,
+  DEP_N,
+  FERTAG_N,
+  FERTDEV_N,
+  FIX_N,
+  HUMAN_N,
+  LVST_N,
+  UPTAKE_N,
+  SURPLUS_N,
+]
+all_attributes: [
+  AreaSqKM,
+  CAT_AGRICULTURE_2011,
+  CAT_AWCAVE,
+  CAT_BASIN_SLOPE,
+  CAT_BFI,
+  CAT_CLAYAVE,
+  CAT_DEVELOPED_2011,
+  CAT_ELEV_MEAN,
+  CAT_EVI_JAS_2012,
+  CAT_FOREST_2011,
+  CAT_KFACT,
+  CAT_NSEP2010,
+  CAT_OM,
+  CAT_PERMAVE,
+  CAT_POPDENS10,
+  CAT_ROCKDEP,
+  CAT_SALINAVE,
+  CAT_SANDAVE,
+  CAT_SILTAVE,
+  CAT_TILES_Early90s,
+  CAT_TWI,
+  CAT_WBM_AET,
+  CAT_WBM_PET,
+  CAT_WBM_PPT,
+  CAT_WBM_RUN,
+  CAT_WBM_SNW,
+  CAT_WBM_STO,
+  CAT_WBM_TAV,
+  CAT_WETLANDS_2011,
+  CAT_pH,
+  FTYPE_ArtificialPath,
+  FTYPE_CanalDitch,
+  FTYPE_StreamRiver,
+  Lat,
+  Lon,
+  STR_BANKFULL_DEPTH,
+  STR_BANKFULL_WIDTH,
+  STR_QE_01,
+  STR_QE_02,
+  STR_QE_03,
+  STR_QE_04,
+  STR_QE_05,
+  STR_QE_06,
+  STR_QE_07,
+  STR_QE_08,
+  STR_QE_09,
+  STR_QE_10,
+  STR_QE_11,
+  STR_QE_12,
+  STR_QE_MA,
+  STR_StreamOrde,
+  STR_Tidal,
+  TOT_AGRICULTURE_2011,
+  TOT_ALFALFA_2023,
+  TOT_AWCAVE,
+  TOT_BASIN_SLOPE,
+  TOT_BFI,
+  TOT_CLAYAVE,
+  TOT_CONTACT,
+  TOT_CORN_2023,
+  TOT_DEVELOPED_2011,
+  TOT_ELEV_MEAN,
+  TOT_EVI_JAS_2012,
+  TOT_FOREST_2011,
+  TOT_KFACT,
+  TOT_NDAMS2010,
+  TOT_NID_STORAGE2010,
+  TOT_NONALFALFA_2023,
+  TOT_NORM_STORAGE2010,
+  TOT_OM,
+  TOT_PERMAVE,
+  TOT_POPDENS10,
+  TOT_ROCKDEP,
+  TOT_SALINAVE,
+  TOT_SANDAVE,
+  TOT_SILTAVE,
+  TOT_SOYBEANS_2023,
+  TOT_TILES_Early90s,
+  TOT_TWI,
+  TOT_WBM_AET,
+  TOT_WBM_PET,
+  TOT_WBM_PPT,
+  TOT_WBM_RUN,
+  TOT_WBM_SNW,
+  TOT_WBM_STO,
+  TOT_WBM_TAV,
+  TOT_WETLANDS_2011,
+  TOT_WINTERWHEAT_2023,
+  TOT_pH,
+  WSHDBDSqKM,
+]

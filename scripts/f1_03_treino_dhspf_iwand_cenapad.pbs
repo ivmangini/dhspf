@@ -1,0 +1,162 @@
+#!/bin/bash
+# =============================================================================
+# f1_03_treino_dhspf_iwand_cenapad.pbs — Projeto dHSPF, Fase 1
+# Primeiro treino do dHSPF (só vazão) nas 911 bacias IWAND, no CENAPAD (GPU),
+# em segmentos de épocas com retomada por checkpoint (miggpu24h) ou num job só
+# (miggpu, até 168 h): INICIO=0 FIM=100.
+#
+# Config: conf/config_dhspf_iwand.yaml (D26, faixas TN6, LZETP dinâmico, nmul 16,
+# batch 400, SLSUR por bacia via IwandSampler), mode=train. Avaliação em job próprio.
+# Pre-flight: 14,0 s/iteração, 282 iterações/época, ~66 min/época (job 1040894).
+#
+# Retomada (verificado em dmg/trainers/trainer.py e dmg/models/model_handler.py):
+#   - train.start_epoch=N carrega hspf_epN.pt e trainer_state_epN.pt de
+#     output_dir/model/ (model_dir=null) e começa na época N+1;
+#   - restaura otimizador e RNG (torch, CUDA, numpy);
+#   - train.epochs=M faz o laço ir até a época M (inclusive);
+#   - checkpoints a cada save_epoch=5; trainer_state anteriores são apagados
+#     (clear_prior=True), os hspf_ep*.pt ficam;
+#   - training_log.csv é REESCRITO a cada execução: este script copia-o para
+#     training_log_epA_B.csv ao fim de cada segmento.
+#
+# Variáveis (qsub -v): INICIO (época já concluída; 0 = treino novo) e FIM
+# (última época do segmento; múltiplo de 5). Obrigatórias também (20261118):
+#   EXP   nome do experimento -> pasta modelo/saidas/fase1_dhspf_iwand_<EXP>
+#   BATCH train.batch_size;  NMUL model.phy.nmul (mesma chave do f1_02).
+# Treino A: EXP=A BATCH=900 NMUL=4;  treino B: EXP=B BATCH=400 NMUL=16.
+#   CONFIG (opcional, 2026-11-22): nome do config em conf/ (padrão config_dhspf_iwand;
+#   D28: config_dhspf_iwand_v2). Entra em experimento.txt.
+#   PKL (opcional, 2026-11-22): pickle em dados/02_modelo_input (padrão iwand_nitrogen.pkl;
+#   teste de PET: iwand_nitrogen_hamon.pkl). Entra em experimento.txt.
+# Todos os segmentos de um experimento devem usar os mesmos BATCH e NMUL
+# (o script grava/compara saidas/.../experimento.txt).
+#
+# Submissão: ver docs/log_fase1_dhspf_iwand.md.
+# =============================================================================
+
+set -uo pipefail
+trap 'echo "CODIGO_FINAL=$?"' EXIT
+
+RAIZ="$HOME/projetos/HSPF"
+PY="$HOME/.conda/cenapad_miniconda3/envs/dhspf_cenapad/bin/python"
+DMG="$RAIZ/modelo/generic_deltamodel-master"
+DADOS="$RAIZ/dados/02_modelo_input"
+PKL="${PKL:-iwand_nitrogen.pkl}"   # 2026-11-22: iwand_nitrogen_hamon.pkl = PET de Hamon (f1_08)
+EXP="${EXP:?defina EXP}"
+BATCH="${BATCH:?defina BATCH}"
+NMUL="${NMUL:?defina NMUL}"
+CONFIG="${CONFIG:-config_dhspf_iwand}"   # D28: config_dhspf_iwand_v2
+SAIDA="$RAIZ/modelo/saidas/fase1_dhspf_iwand_${EXP}"
+MODELOS="$SAIDA/model"
+INICIO="${INICIO:?defina INICIO}"
+FIM="${FIM:?defina FIM}"
+JOB="${PBS_JOBID:-manual}"
+
+export OMP_NUM_THREADS="${NCPUS:-8}" MKL_NUM_THREADS="${NCPUS:-8}" OPENBLAS_NUM_THREADS="${NCPUS:-8}"
+
+echo "JOB=$JOB EXP=$EXP CONFIG=$CONFIG PKL=$PKL BATCH=$BATCH NMUL=$NMUL INICIO=$INICIO FIM=$FIM NCPUS=${NCPUS:-?}"
+date -Iseconds
+hostname
+
+# ---- verificações antes do treino -------------------------------------------
+if [ $((FIM % 5)) -ne 0 ] || [ "$FIM" -le "$INICIO" ]; then
+    echo "ERRO: FIM deve ser múltiplo de 5 e maior que INICIO"; exit 2
+fi
+for f in "$DADOS/$PKL" "$DADOS/gage_id.npy" "$DADOS/folds.npy" \
+         "$DMG/src/dmg/core/data/loaders/iwand_loader.py" \
+         "$DMG/conf/${CONFIG}.yaml" \
+         "$DMG/src/dmg/models/phy_models/hspf.py" "$DMG/src/dmg/core/data/samplers/iwand_sampler.py" \
+         "$RAIZ/modelo/dhspf/src/dhspf/models/hspf/hspf.py" "$DMG/conf/observations/iwand_nitrogen.yaml"; do
+    if [ ! -s "$f" ]; then echo "ERRO: ausente ou vazio: $f"; exit 2; fi
+done
+sha256sum "$DADOS/$PKL"
+
+# ---- consistência do experimento entre segmentos ----
+mkdir -p "$SAIDA"
+ASSIN="BATCH=$BATCH NMUL=$NMUL CONFIG=$CONFIG PKL=$PKL"
+if [ -s "$SAIDA/experimento.txt" ]; then
+    if [ "$(cat "$SAIDA/experimento.txt")" != "$ASSIN" ]; then
+        echo "ERRO: $SAIDA foi criado com '$(cat "$SAIDA/experimento.txt")', pedido '$ASSIN'"; exit 2
+    fi
+elif [ "$INICIO" -eq 0 ]; then
+    echo "$ASSIN" > "$SAIDA/experimento.txt"
+else
+    echo "ERRO: INICIO=$INICIO mas falta $SAIDA/experimento.txt"; exit 2
+fi
+
+if [ "$INICIO" -eq 0 ]; then
+    if ls "$MODELOS"/hspf_ep*.pt >/dev/null 2>&1; then
+        echo "ERRO: INICIO=0, mas já existem checkpoints em $MODELOS (não sobrescrever)"; exit 2
+    fi
+else
+    for f in "$MODELOS/hspf_ep${INICIO}.pt" "$MODELOS/trainer_state_ep${INICIO}.pt" \
+             "$MODELOS/normalization_statistics.json"; do
+        if [ ! -s "$f" ]; then echo "ERRO: falta para retomar: $f"; exit 2; fi
+        sha256sum "$f"
+    done
+fi
+
+"$PY" - <<'EOF' || exit 3
+import torch
+assert torch.cuda.is_available(), "CUDA indisponível"
+p = torch.cuda.get_device_properties(0)
+print(f"GPU: {p.name}; VRAM {p.total_memory/1e9:.2f} GB; torch {torch.__version__}")
+EOF
+
+# ---- treino -------------------------------------------------------------------
+cd "$DMG" || exit 3
+# Diagnóstico de travamento (20261119; job 1040899 parou ~8 h sem erro na época 26):
+#  - PYTHONFAULTHANDLER=1: com SIGABRT, o Python escreve a pilha de chamadas no .e;
+#  - vigia: se training_log.csv (1 linha/iteração, ~18 s) ficar VIGIA_MIN minutos
+#    sem atualizar, salva nvidia-smi, manda SIGABRT ao Python e o job sai com erro
+#    (o afterok não dispara o segmento seguinte). Não altera o experimento.
+export PYTHONFAULTHANDLER=1
+VIGIA_MIN="${VIGIA_MIN:-30}"
+T0=$(date +%s)
+"$PY" -u -m dmg --config-name "$CONFIG" \
+    mode=train \
+    "output_dir=$SAIDA" \
+    "run_dir=$SAIDA/hydra/$JOB" \
+    model_dir=null \
+    "observations.data_path=$DADOS/$PKL" \
+    "observations.gage_info=$DADOS/gage_id.npy" \
+    "observations.folds_path=$DADOS/folds.npy" \
+    "train.start_epoch=$INICIO" \
+    "train.epochs=$FIM" \
+    "train.batch_size=$BATCH" \
+    "model.phy.nmul=$NMUL" &
+PYPID=$!
+(
+    while kill -0 "$PYPID" 2>/dev/null; do
+        sleep 600
+        REF=$T0
+        if [ -f "$SAIDA/training_log.csv" ]; then
+            M=$(stat -c %Y "$SAIDA/training_log.csv"); [ "$M" -gt "$REF" ] && REF=$M
+        fi
+        PARADO=$(( ($(date +%s) - REF) / 60 ))
+        if [ "$PARADO" -ge "$VIGIA_MIN" ] && kill -0 "$PYPID" 2>/dev/null; then
+            echo "VIGIA: training_log.csv sem atualizar há $PARADO min; $(date -Iseconds)"
+            nvidia-smi > "$SAIDA/vigia_nvidia_smi_${JOB}.txt" 2>&1
+            kill -ABRT "$PYPID"; sleep 120; kill -9 "$PYPID" 2>/dev/null
+            break
+        fi
+    done
+) &
+VPID=$!
+wait "$PYPID"
+RC=$?
+kill "$VPID" 2>/dev/null
+echo "dmg retornou $RC"
+if [ "$RC" -ne 0 ]; then echo "ERRO: dmg saiu com código $RC (137 = morto por memória)"; exit 6; fi
+
+# ---- verificações depois do treino (o dMG pode capturar exceções e sair 0) ----
+[ -s "$SAIDA/training_log.csv" ] && cp "$SAIDA/training_log.csv" "$SAIDA/training_log_ep$((INICIO+1))_${FIM}.csv"
+for f in "$MODELOS/hspf_ep${FIM}.pt" "$MODELOS/trainer_state_ep${FIM}.pt" "$MODELOS/normalization_statistics.json"; do
+    if [ ! -s "$f" ]; then echo "ERRO: não encontrado após o treino: $f"; exit 4; fi
+done
+sha256sum "$MODELOS/hspf_ep${FIM}.pt" "$MODELOS/trainer_state_ep${FIM}.pt" "$MODELOS/normalization_statistics.json"
+ULT=$(awk -F, 'NR>1 && $1+0>m {m=$1+0} END {print m+0}' "$SAIDA/training_log.csv")
+echo "última época no training_log.csv: $ULT"
+if [ "$ULT" -ne "$FIM" ]; then echo "ERRO: log termina na época $ULT, esperado $FIM"; exit 5; fi
+echo "TREINO_CONCLUIDO: épocas $((INICIO+1))–$FIM"
+date -Iseconds

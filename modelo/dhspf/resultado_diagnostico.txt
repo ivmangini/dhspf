@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "C:\Users\Ivan\Desktop\HSPF\modelo\dhspf\diagnostico_nan.py", line 47, in <module>
+    rodar(m, x, params)
+  File "C:\Users\Ivan\Desktop\HSPF\modelo\dhspf\diagnostico_nan.py", line 19, in rodar
+    out['streamflow'].sum().backward()
+  File "C:\Users\Ivan\anaconda3\envs\dmgb_cuda\Lib\site-packages\torch\_tensor.py", line 623, in backward
+    torch.autograd.backward(
+  File "C:\Users\Ivan\anaconda3\envs\dmgb_cuda\Lib\site-packages\torch\autograd\__init__.py", line 395, in backward
+    _engine_run_backward(
+  File "C:\Users\Ivan\anaconda3\envs\dmgb_cuda\Lib\site-packages\torch\autograd\graph.py", line 1072, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Function 'DivBackward0' returned nan values in its 1th output.
+
+================ SNOPFG = 1 ================
+gradientes nao finitos: 2 | NaN: 2 | inf: 0 | total: 14400
+parametros afetados (bacias): {'LZSN': [2], 'INFEXP': [2]}
+passos de tempo com NaN no grad (primeiros 20): [119]
+  SWE: min 0 max 53.75
+  snowmelt_yield: min 0 max 41.63
+  snowfall: min 0 max 20.24
+  streamflow: min 0 max 8.343
+
+--- detector de anomalias (traceback do forward que gerou o NaN) ---
+
+================ SNOPFG = 0 ================
+gradientes nao finitos: 0 | NaN: 0 | inf: 0 | total: 15600

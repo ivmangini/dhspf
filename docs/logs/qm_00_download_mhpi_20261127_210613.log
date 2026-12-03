@@ -1,0 +1,106 @@
+qm_00_download_mhpi.py  —  2026-11-27T21:06:13-05:00
+Modo: DOWNLOAD
+Destino: C:\Users\Ivan\Desktop\HSPF\dados\00_brutos\mhpi
+
+────────────────────────────────────────────────────────────────
+1. Zenodo — metadados e arquivos
+────────────────────────────────────────────────────────────────
+  Record 18217417  |  DOI versão 10.5281/zenodo.18217417  |  conceito 10.5281/zenodo.13774373
+  Versão v7  (última: True)  |  modificado 2026-01-12T03:13:20.944820+00:00  |  licença cc-by-4.0
+  baixando Readme.docx ...
+  ok  Readme.docx  18,877 B  sha256 31c7685341b502cfa8e50b8f5e0442e0801fc3b04aa3a08a2f6d1e8f01a7c324
+  baixando dhbv2_dataset_download.ipynb ...
+  ok  dhbv2_dataset_download.ipynb  1,557,569 B  sha256 d87999aa81ea7dcc77309c143f4ea20b68c65973429a02dca9b4aff4999b9119
+
+────────────────────────────────────────────────────────────────
+2. S3 público MHPI — store Zarr de postos
+────────────────────────────────────────────────────────────────
+  Conteúdo de s3://psu-diff-water-models/dhbv2.0_40yr_dataset/:
+    psu-diff-water-models/dhbv2.0_40yr_dataset/
+    psu-diff-water-models/dhbv2.0_40yr_dataset/1980-2020_daily_flux_merit
+    psu-diff-water-models/dhbv2.0_40yr_dataset/1980-2020_daily_streamflow_gages
+    psu-diff-water-models/dhbv2.0_40yr_dataset/1980-2020_daily_streamflow_merit
+    psu-diff-water-models/dhbv2.0_40yr_dataset/dhbv2.0_dataset_tutorial.ipynb
+  s3://psu-diff-water-models/dhbv2.0_40yr_dataset/1980-2020_daily_streamflow_gages: 50 objetos, 822.4 MB
+    GAGEID                   [7368]           <U20             units=None
+    Observations             [7368, 14976]    float32          units=ft3/s
+    Time                     [14976]          datetime64[ns]   units=None
+    dHBV2.0UH_simulation     [7368, 14976]    float32          units=ft3/s
+    dHBV2.0dMC_simulation    [7368, 14976]    float32          units=ft3/s
+    attr Version: Dataset:v1.2.0 | dMC:v1.3.2 | MERIT_Hydro_v07_Basin:v1.0_bugfix1 | Forcings:DaymetV4R1
+    attr DateCreated: 18 June 2025
+    attr StartTime: 1980-01-02
+    attr EndTime: 2020-12-30
+    attr Forcings: Daymet V4R1
+    attr UseLeakance: True
+    attr UseReservoirs: False
+    attr CRS: EPSG:4326
+    attr n_DrainageArea_km2: 7368
+  Baixando 50 objetos ...
+    [ 1/50] baixado        1980-2020_daily_streamflow_gages/.zattrs  333,451 B
+    [ 2/50] baixado        1980-2020_daily_streamflow_gages/.zgroup  22 B
+    [ 3/50] baixado        1980-2020_daily_streamflow_gages/.zmetadata  424,446 B
+    [ 4/50] baixado        1980-2020_daily_streamflow_gages/GAGEID/.zarray  317 B
+    [ 5/50] baixado        1980-2020_daily_streamflow_gages/GAGEID/0  24,057 B
+    [ 6/50] baixado        1980-2020_daily_streamflow_gages/LICENSE  2,011 B
+    [ 7/50] baixado        1980-2020_daily_streamflow_gages/Observations/.zarray  346 B
+    [ 8/50] baixado        1980-2020_daily_streamflow_gages/Observations/.zattrs  24 B
+    [ 9/50] baixado        1980-2020_daily_streamflow_gages/Observations/0.0  10,302,014 B
+    [10/50] baixado        1980-2020_daily_streamflow_gages/Observations/0.1  10,844,898 B
+    [11/50] baixado        1980-2020_daily_streamflow_gages/Observations/0.10  14,776,920 B
+    [12/50] baixado        1980-2020_daily_streamflow_gages/Observations/0.11  10,577,952 B
+    [13/50] baixado        1980-2020_daily_streamflow_gages/Observations/0.2  9,896,642 B
+    [14/50] baixado        1980-2020_daily_streamflow_gages/Observations/0.3  9,944,479 B
+    [15/50] baixado        1980-2020_daily_streamflow_gages/Observations/0.4  9,682,977 B
+    [16/50] baixado        1980-2020_daily_streamflow_gages/Observations/0.5  9,886,882 B
+    [17/50] baixado        1980-2020_daily_streamflow_gages/Observations/0.6  12,463,962 B
+    [18/50] baixado        1980-2020_daily_streamflow_gages/Observations/0.7  14,230,577 B
+    [19/50] baixado        1980-2020_daily_streamflow_gages/Observations/0.8  15,131,464 B
+    [20/50] baixado        1980-2020_daily_streamflow_gages/Observations/0.9  14,866,858 B
+    [21/50] baixado        1980-2020_daily_streamflow_gages/Time/.zarray  321 B
+    [22/50] baixado        1980-2020_daily_streamflow_gages/Time/0  9,746 B
+    [23/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0UH_simulation/.zarray  346 B
+    [24/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0UH_simulation/.zattrs  24 B
+    [25/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0UH_simulation/0.0  28,920,489 B
+    [26/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0UH_simulation/0.1  28,940,542 B
+    [27/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0UH_simulation/0.10  29,018,747 B
+    [28/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0UH_simulation/0.11  28,750,714 B
+    [29/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0UH_simulation/0.2  28,506,465 B
+    [30/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0UH_simulation/0.3  28,770,473 B
+    [31/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0UH_simulation/0.4  28,867,650 B
+    [32/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0UH_simulation/0.5  28,934,094 B
+    [33/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0UH_simulation/0.6  28,397,937 B
+    [34/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0UH_simulation/0.7  28,869,211 B
+    [35/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0UH_simulation/0.8  28,781,353 B
+    [36/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0UH_simulation/0.9  28,691,769 B
+    [37/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0dMC_simulation/.zarray  346 B
+    [38/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0dMC_simulation/.zattrs  24 B
+    [39/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0dMC_simulation/0.0  28,417,134 B
+    [40/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0dMC_simulation/0.1  28,649,209 B
+    [41/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0dMC_simulation/0.10  28,735,628 B
+    [42/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0dMC_simulation/0.11  20,180,316 B
+    [43/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0dMC_simulation/0.2  28,218,641 B
+    [44/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0dMC_simulation/0.3  28,483,163 B
+    [45/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0dMC_simulation/0.4  28,582,314 B
+    [46/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0dMC_simulation/0.5  28,645,348 B
+    [47/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0dMC_simulation/0.6  28,137,769 B
+    [48/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0dMC_simulation/0.7  28,584,997 B
+    [49/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0dMC_simulation/0.8  28,503,128 B
+    [50/50] baixado        1980-2020_daily_streamflow_gages/dHBV2.0dMC_simulation/0.9  28,405,179 B
+
+────────────────────────────────────────────────────────────────
+3. Conferência: Zarr local × remoto
+────────────────────────────────────────────────────────────────
+  Arrays e atributos idênticos ao remoto: True
+
+────────────────────────────────────────────────────────────────
+4. Manifesto e registro
+────────────────────────────────────────────────────────────────
+  Manifesto: C:\Users\Ivan\Desktop\HSPF\dados\00_brutos\mhpi\qm_00_manifesto_20261127.csv  (15,390 B)
+  Registro:  C:\Users\Ivan\Desktop\HSPF\dados\00_brutos\mhpi\qm_00_registro_20261127.json  (3,179 B)
+  Baixados: 52  |  já existiam e conferem: 0  |  total: 52
+  SHA256 agregado do store: 3140d30706e3611feec87e32966044dc553b5af1d1d7b64b6da6c052f5d49933
+
+────────────────────────────────────────────────────────────────
+FIM
+────────────────────────────────────────────────────────────────

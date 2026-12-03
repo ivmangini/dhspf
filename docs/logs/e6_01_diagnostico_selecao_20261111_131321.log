@@ -1,0 +1,82 @@
+
+Base: 929 postos (E1 incluir=True)
+Corte aplicado: ≥ 50 amostras de NO3 limpo com vazão
+
+─── Impacto do corte de amostras (NO3 limpo com vazão no mesmo dia) ───
+  ≥   10 amostras:  923 postos
+  ≥   30 amostras:  918 postos
+  ≥   50 amostras:  911 postos
+  ≥  100 amostras:  863 postos
+  ≥  150 amostras:  821 postos
+  ≥  200 amostras:  762 postos
+  ≥  300 amostras:  289 postos
+
+─── F1: Postos com < 50 amostras: 18 ───
+  Amostras: min 0, max 49, mediana 21
+  Postos com menos amostras (top 10):
+    11NPSWRD_WQX-SAAN_SAMHD_SPC                  0 amostras  (total limpo: 211)
+    TCEQMAIN-12596                               0 amostras  (total limpo: 205)
+    USGS-02356015                                0 amostras  (total limpo: 227)
+    OREGONDEQ-11180-ORDEQ                        2 amostras  (total limpo: 248)
+    CEDEN-305THU                                 7 amostras  (total limpo: 211)
+    CEDEN-305PJP                                 9 amostras  (total limpo: 229)
+    UTAHDWQ_WQX-4904250                         12 amostras  (total limpo: 218)
+    ARDEQH2O_WQX-RED0046                        16 amostras  (total limpo: 232)
+    UTAHDWQ_WQX-4927250                         19 amostras  (total limpo: 329)
+    21FLGW_WQX-3537                             23 amostras  (total limpo: 243)
+
+─── F2: Postos marcados por vazão negativa (>1% dos dias): 9 ───
+  USGS-02273230                             estação USGS-02273230  amostras=212
+  USGS-04191058                             estação USGS-04191058  amostras=583
+  21FLGW_WQX-3537                           estação USGS-02231289  amostras=23
+  21FLHILL_WQX-153                          estação USGS-02301719  amostras=132
+  21SC60WQ_WQX-S-123                        estação USGS-02167705  amostras=126
+  INSTOR_WQX-1927                           estação USGS-04095380  amostras=275
+  WIDNR_WQX-713056                          estação USGS-04082400  amostras=250
+  WI_MMSD-RI-08                             estação USGS-04087170  amostras=239
+  WI_MMSD-RI-17                             estação USGS-04087142  amostras=242
+
+─── F3: Postos com área não conferida no USGS: 5 ───
+  USGS-02273230                             area IWAND=221.6 km²  amostras=212
+  USGS-0414826503                           area IWAND=22.8 km²  amostras=180
+  USGS-11274538                             area IWAND=469.4 km²  amostras=257
+  USGS-11447650                             area IWAND=61444.7 km²  amostras=297
+  USGS-12505450                             area IWAND=159.5 km²  amostras=377
+
+─── F4: COMID compartilhado: 163 postos em 77 COMIDs ───
+  Destes, 75 COMIDs usam a mesma estação de vazão
+  (= postos de nitrato diferentes no mesmo trecho, mesma série de vazão)
+
+  Distribuição do tamanho dos grupos:
+    2 postos por COMID: 69 grupos (138 postos)
+    3 postos por COMID: 7 grupos (21 postos)
+    4 postos por COMID: 1 grupos (4 postos)
+
+─── F5: SURPLUS negativo (algum ano): 1 postos ───
+  Anos com surplus negativo: min 1, max 1
+
+─── F6: Balanço de N não fecha (resíduo > 0.005): 724 de 929 postos ───
+  (Este flag afeta 78% dos postos; não é motivo de exclusão,
+   pois o SURPLUS é dado independente; registrado para referência.)
+
+─── F7: FERTAG máximo > 200 kg-N/ha/ano: 1 postos ───
+  Valores: min 232.1, max 232.1
+  Top 10:
+    USGS-14201300                             FERTAG_max=232.1  SURPLUS_max=257.7
+
+─── RESUMO CRUZADO ───
+  Postos que passam o corte de 50 amostras: 911
+  Destes, com flag de vazão negativa: 8
+  Destes, com área não conferida: 5
+  Destes, com COMID compartilhado: 163
+  Destes, com SURPLUS negativo: 1
+  Destes, com FERTAG > 200: 1
+
+  Postos sem NENHUM flag (exceto F6 balanço): 735
+
+─── POR GRUPO (método de delimitação) ───
+  Grupo I: 179 na E1 → 178 passam corte (excluídos: 1)
+  Grupo II: 36 na E1 → 36 passam corte (excluídos: 0)
+  Grupo III: 209 na E1 → 204 passam corte (excluídos: 5)
+  Grupo IV: 267 na E1 → 265 passam corte (excluídos: 2)
+  Grupo V: 238 na E1 → 228 passam corte (excluídos: 10)

@@ -1,0 +1,26 @@
+torch 2.14.1+cu130 | CPU Intel64 Family 6 Model 186 Stepping 2, GenuineIntel | threads 10
+GPU NVIDIA GeForce RTX 5050 Laptop GPU
+lotes: (100, 500, 1000) bacias x 365 dias, float32, media de 2 repeticoes
+versao otimizada: tabelas constantes em cache; Newton verifica convergencia a cada 4 iteracoes na GPU
+
+  100 bacias  dHBV 1.0 (hydrodl2), nmul=1  cpu   forward    0.13 s  backward    0.26 s  total    0.38 s  grad finito True  mem GPU      nan MiB
+  100 bacias  dHSPF sem neve, nmul=1       cpu   forward    2.23 s  backward    2.05 s  total    4.28 s  grad finito True  mem GPU      nan MiB
+  100 bacias  dHSPF neve grau-dia, nmul=1  cpu   forward    3.84 s  backward    3.22 s  total    7.06 s  grad finito True  mem GPU      nan MiB
+  100 bacias  dHBV 1.0 (hydrodl2), nmul=1  cuda  forward    1.27 s  backward    2.89 s  total    4.16 s  grad finito True  mem GPU     23.7 MiB
+  100 bacias  dHSPF sem neve, nmul=1       cuda  forward    8.56 s  backward   12.44 s  total   21.00 s  grad finito True  mem GPU     54.2 MiB
+  100 bacias  dHSPF neve grau-dia, nmul=1  cuda  forward   12.66 s  backward   20.84 s  total   33.51 s  grad finito True  mem GPU     78.9 MiB
+
+  500 bacias  dHBV 1.0 (hydrodl2), nmul=1  cpu   forward    0.35 s  backward    1.06 s  total    1.41 s  grad finito True  mem GPU      nan MiB
+  500 bacias  dHSPF sem neve, nmul=1       cpu   forward    1.97 s  backward    2.90 s  total    4.86 s  grad finito True  mem GPU      nan MiB
+  500 bacias  dHSPF neve grau-dia, nmul=1  cpu   forward    3.08 s  backward    4.38 s  total    7.46 s  grad finito False  mem GPU      nan MiB
+  500 bacias  dHBV 1.0 (hydrodl2), nmul=1  cuda  forward    1.02 s  backward    2.85 s  total    3.87 s  grad finito True  mem GPU    114.0 MiB
+  500 bacias  dHSPF sem neve, nmul=1       cuda  forward    8.14 s  backward   14.07 s  total   22.21 s  grad finito True  mem GPU    230.1 MiB
+  500 bacias  dHSPF neve grau-dia, nmul=1  cuda  forward   17.08 s  backward   18.84 s  total   35.92 s  grad finito False  mem GPU    309.4 MiB
+
+ 1000 bacias  dHBV 1.0 (hydrodl2), nmul=1  cpu   forward    0.43 s  backward    1.27 s  total    1.70 s  grad finito True  mem GPU      nan MiB
+ 1000 bacias  dHSPF sem neve, nmul=1       cpu   forward    1.98 s  backward    3.22 s  total    5.20 s  grad finito True  mem GPU      nan MiB
+ 1000 bacias  dHSPF neve grau-dia, nmul=1  cpu   forward    3.19 s  backward    4.89 s  total    8.08 s  grad finito False  mem GPU      nan MiB
+ 1000 bacias  dHBV 1.0 (hydrodl2), nmul=1  cuda  forward    1.08 s  backward    2.53 s  total    3.61 s  grad finito True  mem GPU    231.5 MiB
+ 1000 bacias  dHSPF sem neve, nmul=1       cuda  forward    8.34 s  backward   11.98 s  total   20.32 s  grad finito True  mem GPU    466.3 MiB
+ 1000 bacias  dHSPF neve grau-dia, nmul=1  cuda  forward    5.88 s  backward    9.91 s  total   15.79 s  grad finito False  mem GPU    620.2 MiB
+

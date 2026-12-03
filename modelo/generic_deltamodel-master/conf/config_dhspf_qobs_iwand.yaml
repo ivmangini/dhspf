@@ -1,0 +1,226 @@
+# =============================================================================
+# config_dhspf_qobs_iwand.yaml — Projeto dHSPF, frente vazão observada (D29–D33), 2026-11-24
+#
+# Modelo de NO3-N sobre vazão OBSERVADA (USGS, lacunas preenchidas pela LSTM, D30),
+# partida em rápido/base pelo filtro Lyne-Hollick (D31). Física: HspfQobs (PQUAL do
+# HSPF sem PWATER/SNOW, opção M3 da D33): SURO = FQS*rápido, IFWO = (1-FQS)*rápido,
+# AGWO = base; NLOAD = max(SURPLUS_N, 0) entra no estoque superficial (ADFX = NLOADF*NLOAD).
+# Saída comparada ao alvo: no3_conc (mg-N/L) = carga total / vazão total do dia.
+# Desenho: claude/dhspf_desenho_n_vazao_obs.md. Log: claude/dhspf_log_n_vazao_obs.md.
+#
+# Base: config_dhspf_iwand_v2.yaml (mesmos otimizador, perda, rho/warmup 365, rede,
+# atributos, batch 400, 100 épocas). Mudanças:
+#   - observations: iwand_nitrogen_vo (pickle vo_06; 21 forçantes)
+#   - train.target: [no3_conc] (-> NO3_mgNL via target_map); vazão não é alvo
+#   - train.start_time 1981/01/01 (Q_RAP/Q_BAS = NaN antes de 1980-12-31)
+#   - phy: HspfQobs, nmul 4, todos os parâmetros estáticos (A3/D33), sem roteamento
+#   - nn.forcings: clima (6) + N do gTREND (8) + Q_TOT, Q_RAP_LH, Q_BAS_LH, Q_MARCA, NLOAD
+#   - perda RmseCombLoss com máscara de NaN (NO3 ausente ou vazão 0 = NaN no alvo)
+# Ablação M1: hspf_qobs.mode: M1. Variante IH: trocar Q_RAP_LH/Q_BAS_LH por *_IH em
+# phy.forcings, phy.variables e nn.forcings.
+#
+# Executar (PC):  python -m dmg --config-name config_dhspf_qobs_iwand
+# No CENAPAD: sobrescrever output_dir, run_dir, observations.data_path/gage_info/folds_path.
+# =============================================================================
+
+defaults:
+  - _self_
+  - hydra: settings
+  - observations: iwand_nitrogen_vo
+
+name: ${model.nn.name}-${model.phy.name}
+
+
+## General -------------------------------#
+mode: train  # train, test, train_test, sim
+
+seed: 111111
+cache_states: False
+device: cuda
+gpu_id: 0
+
+data_loader: IwandLoader
+data_sampler: IwandSampler  # HydroSampler + basin_params (SLSUR por bacia)
+trainer: Trainer
+
+# Saídas (checkpoints em output_dir/model/, simulações em output_dir/sim/)
+output_dir: C:/Users/Ivan/Desktop/HSPF/modelo/saidas/n_vazao_obs/vo_07_treino_m3
+run_dir: C:/Users/Ivan/Desktop/HSPF/modelo/saidas/n_vazao_obs/vo_07_treino_m3/hydra
+model_dir: null
+
+
+## Training ------------------------------#
+train:
+  start_time: 1981/01/01
+  end_time: 2007/12/31
+  target: [no3_conc]
+  optimizer:
+    name: Adadelta
+  lr: 1.0
+  lr_scheduler:
+    name: none
+    step_size: 10
+    gamma: 0.5
+  loss_function:
+    name: RmseCombLoss
+
+  batch_size: 400  # δHBV: 100 (ver cabeçalho)
+  epochs: 100
+  start_epoch: 0
+  save_epoch: 5
+
+
+## Evaluation -------------------------------#
+test:
+  start_time: 2007/01/01
+  end_time: 2017/12/31
+  batch_size: 25
+  test_epoch: 50
+
+
+## Inference -------------------------------#
+sim:
+  start_time: 2007/01/01
+  end_time: 2017/12/31
+  batch_size: 25
+
+
+## Differentiable Model -----------------------------#
+model:
+  rho: 365
+  warmup: 365
+  use_log_norm: [PREC, Q_TOT, Q_RAP_LH, Q_BAS_LH, NLOAD]
+  output_unit: mm/d  # sem efeito no alvo no3_conc (só vazão)
+
+  phy:
+    name: [HspfQobs]
+    nmul: 4           # custo baixo (CPU: 900 bacias x 730 d, forward+backward ~2 s)
+    warmup_states: True
+    dy_drop: 0.0
+    dynamic_params:
+      HspfQobs: []    # A3: todos estáticos primeiro; A2 (IOQC/AOQC dinâmicos) depois
+
+    routing: False    # vazão já é a do exutório
+    nearzero: 1e-5
+
+    forcings: [
+      Q_RAP_LH,
+      Q_BAS_LH,
+      PREC,
+      NLOAD,
+    ]
+    # HspfQobs lê a ordem das forçantes de `variables` (mesma ordem de `forcings`).
+    variables: [Q_RAP_LH, Q_BAS_LH, PREC, NLOAD]
+
+    hspf_qobs:
+      mode: M3        # D33; ablação: M1 (só IOQC, AOQC)
+      fixed_params: {}
+      conc_no_flow: 0.0  # dias com vazão 0: alvo é NaN; 0 evita o erro 'Pred contains NaN' do Metrics do dMG
+      # Faixas: padrão do código (QOBS_BOUNDS em hspf_qobs.py); PQUAL provisórias
+      # (o manual não dá máximo; ver claude/dhspf_desenho_n_vazao_obs.md §1).
+
+  nn:
+    name: CudnnLstmModel  # LstmModel for CPU
+    dropout: 0.5
+    hidden_size: 256
+
+    forcings: [
+      PREC,
+      GATMP,
+      DTMPG,
+      WINMOV,
+      SOLRAD,
+      PETINP,
+      DEP_N,
+      FERTAG_N,
+      FERTDEV_N,
+      FIX_N,
+      HUMAN_N,
+      LVST_N,
+      UPTAKE_N,
+      SURPLUS_N,
+      Q_TOT,
+      Q_RAP_LH,
+      Q_BAS_LH,
+      Q_MARCA,
+      NLOAD,
+    ]
+    attributes: [
+      AreaSqKM,
+      CAT_AGRICULTURE_2011,
+      CAT_AWCAVE,
+      CAT_BASIN_SLOPE,
+      CAT_BFI,
+      CAT_CLAYAVE,
+      CAT_DEVELOPED_2011,
+      CAT_ELEV_MEAN,
+      CAT_EVI_JAS_2012,
+      CAT_FOREST_2011,
+      CAT_KFACT,
+      CAT_NSEP2010,
+      CAT_OM,
+      CAT_PERMAVE,
+      CAT_POPDENS10,
+      CAT_ROCKDEP,
+      CAT_SALINAVE,
+      CAT_SANDAVE,
+      CAT_SILTAVE,
+      CAT_TILES_Early90s,
+      CAT_TWI,
+      CAT_WBM_AET,
+      CAT_WBM_PET,
+      CAT_WBM_PPT,
+      CAT_WBM_RUN,
+      CAT_WBM_SNW,
+      CAT_WBM_STO,
+      CAT_WBM_TAV,
+      CAT_WETLANDS_2011,
+      CAT_pH,
+      FTYPE_ArtificialPath,
+      FTYPE_CanalDitch,
+      FTYPE_StreamRiver,
+      Lat,
+      Lon,
+      STR_BANKFULL_DEPTH,
+      STR_BANKFULL_WIDTH,
+      STR_StreamOrde,
+      STR_Tidal,
+      TOT_AGRICULTURE_2011,
+      TOT_ALFALFA_2023,
+      TOT_AWCAVE,
+      TOT_BASIN_SLOPE,
+      TOT_BFI,
+      TOT_CLAYAVE,
+      TOT_CONTACT,
+      TOT_CORN_2023,
+      TOT_DEVELOPED_2011,
+      TOT_ELEV_MEAN,
+      TOT_EVI_JAS_2012,
+      TOT_FOREST_2011,
+      TOT_KFACT,
+      TOT_NDAMS2010,
+      TOT_NID_STORAGE2010,
+      TOT_NONALFALFA_2023,
+      TOT_NORM_STORAGE2010,
+      TOT_OM,
+      TOT_PERMAVE,
+      TOT_POPDENS10,
+      TOT_ROCKDEP,
+      TOT_SALINAVE,
+      TOT_SANDAVE,
+      TOT_SILTAVE,
+      TOT_SOYBEANS_2023,
+      TOT_TILES_Early90s,
+      TOT_TWI,
+      TOT_WBM_AET,
+      TOT_WBM_PET,
+      TOT_WBM_PPT,
+      TOT_WBM_RUN,
+      TOT_WBM_SNW,
+      TOT_WBM_STO,
+      TOT_WBM_TAV,
+      TOT_WETLANDS_2011,
+      TOT_WINTERWHEAT_2023,
+      TOT_pH,
+      WSHDBDSqKM,
+    ]

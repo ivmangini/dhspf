@@ -1,0 +1,194 @@
+# =============================================================================
+# config_dhbv_iwand.yaml — Projeto dHSPF, Fase 0b: baseline dHBV 1.0 no IWAND (vazão)
+#
+# Base: conf/config_dhbv_fase0.yaml (baseline CAMELS, D18/D22), com os MESMOS
+# hiperparâmetros (D23-3). Mudanças, todas por causa dos dados:
+#   - observations: iwand_nitrogen; data_loader: IwandLoader
+#   - períodos D16-rev: treino 1980/01/01–2007/12/31
+#   - teste 2007/01/01–2017/12/31: o dMG retira os primeiros `warmup` (365) dias
+#     das métricas, então as métricas cobrem exatamente 2008-01-01..2017-12-31
+#   - forçantes (HBV e rede): PREC, GATMP, PETINP, nesta ordem (= prcp, tmean, pet) (D23-4)
+#   - use_log_norm: [PREC]
+#   - atributos da rede: 77 = 90 menos os 13 STR_QE_* (vazamento do alvo; D6/D23-5)
+#   - mode: train (avaliação em separado, como na D20)
+#
+# Executar (PC):  python -m dmg --config-name config_dhbv_iwand
+# No CENAPAD: sobrescrever output_dir, run_dir, observations.data_path/gage_info/folds_path.
+# =============================================================================
+
+defaults:
+  - _self_
+  - hydra: settings
+  - observations: iwand_nitrogen
+
+name: ${model.nn.name}-${model.phy.name}
+
+
+## General -------------------------------#
+mode: train  # train, test, train_test, sim
+
+seed: 111111
+cache_states: False
+device: cuda
+gpu_id: 0
+
+data_loader: IwandLoader
+data_sampler: HydroSampler
+trainer: Trainer
+
+# Saídas (checkpoints em output_dir/model/, simulações em output_dir/sim/)
+output_dir: C:/Users/Ivan/Desktop/HSPF/modelo/saidas/fase0b_dhbv_iwand
+run_dir: C:/Users/Ivan/Desktop/HSPF/modelo/saidas/fase0b_dhbv_iwand/hydra
+model_dir: null
+
+
+## Training ------------------------------#
+train:
+  start_time: 1980/01/01
+  end_time: 2007/12/31
+  target: [streamflow]
+  optimizer:
+    name: Adadelta
+  lr: 1.0
+  lr_scheduler:
+    name: none
+    step_size: 10
+    gamma: 0.5
+  loss_function:
+    name: RmseCombLoss
+
+  batch_size: 100
+  epochs: 100
+  start_epoch: 0
+  save_epoch: 5
+
+
+## Evaluation -------------------------------#
+test:
+  start_time: 2007/01/01
+  end_time: 2017/12/31
+  batch_size: 25
+  test_epoch: 50
+
+
+## Inference -------------------------------#
+sim:
+  start_time: 2007/01/01
+  end_time: 2017/12/31
+  batch_size: 25
+
+
+## Differentiable Model -----------------------------#
+model:
+  rho: 365
+  warmup: 365
+  use_log_norm: [PREC]
+  output_unit: mm/d  # options: mm/d, m3/s, ft3/s
+
+  phy:
+    name: [Hbv]
+    nmul: 16
+    warmup_states: True
+    dy_drop: 0.0
+    dynamic_params:
+      Hbv: [parBETA, parBETAET]
+
+    routing: True
+    nearzero: 1e-5
+
+    forcings: [
+      PREC,
+      GATMP,
+      PETINP,
+    ]
+    attributes: []
+
+  nn:
+    name: CudnnLstmModel  # LstmModel for CPU
+    dropout: 0.5
+    hidden_size: 256
+
+    forcings: [
+      PREC,
+      GATMP,
+      PETINP,
+    ]
+    attributes: [
+      AreaSqKM,
+      CAT_AGRICULTURE_2011,
+      CAT_AWCAVE,
+      CAT_BASIN_SLOPE,
+      CAT_BFI,
+      CAT_CLAYAVE,
+      CAT_DEVELOPED_2011,
+      CAT_ELEV_MEAN,
+      CAT_EVI_JAS_2012,
+      CAT_FOREST_2011,
+      CAT_KFACT,
+      CAT_NSEP2010,
+      CAT_OM,
+      CAT_PERMAVE,
+      CAT_POPDENS10,
+      CAT_ROCKDEP,
+      CAT_SALINAVE,
+      CAT_SANDAVE,
+      CAT_SILTAVE,
+      CAT_TILES_Early90s,
+      CAT_TWI,
+      CAT_WBM_AET,
+      CAT_WBM_PET,
+      CAT_WBM_PPT,
+      CAT_WBM_RUN,
+      CAT_WBM_SNW,
+      CAT_WBM_STO,
+      CAT_WBM_TAV,
+      CAT_WETLANDS_2011,
+      CAT_pH,
+      FTYPE_ArtificialPath,
+      FTYPE_CanalDitch,
+      FTYPE_StreamRiver,
+      Lat,
+      Lon,
+      STR_BANKFULL_DEPTH,
+      STR_BANKFULL_WIDTH,
+      STR_StreamOrde,
+      STR_Tidal,
+      TOT_AGRICULTURE_2011,
+      TOT_ALFALFA_2023,
+      TOT_AWCAVE,
+      TOT_BASIN_SLOPE,
+      TOT_BFI,
+      TOT_CLAYAVE,
+      TOT_CONTACT,
+      TOT_CORN_2023,
+      TOT_DEVELOPED_2011,
+      TOT_ELEV_MEAN,
+      TOT_EVI_JAS_2012,
+      TOT_FOREST_2011,
+      TOT_KFACT,
+      TOT_NDAMS2010,
+      TOT_NID_STORAGE2010,
+      TOT_NONALFALFA_2023,
+      TOT_NORM_STORAGE2010,
+      TOT_OM,
+      TOT_PERMAVE,
+      TOT_POPDENS10,
+      TOT_ROCKDEP,
+      TOT_SALINAVE,
+      TOT_SANDAVE,
+      TOT_SILTAVE,
+      TOT_SOYBEANS_2023,
+      TOT_TILES_Early90s,
+      TOT_TWI,
+      TOT_WBM_AET,
+      TOT_WBM_PET,
+      TOT_WBM_PPT,
+      TOT_WBM_RUN,
+      TOT_WBM_SNW,
+      TOT_WBM_STO,
+      TOT_WBM_TAV,
+      TOT_WETLANDS_2011,
+      TOT_WINTERWHEAT_2023,
+      TOT_pH,
+      WSHDBDSqKM,
+    ]

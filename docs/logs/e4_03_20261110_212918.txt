@@ -1,0 +1,98 @@
+e4_03_corrigir_unidades_nitrato.py — 2026-11-10 21:29:15
+Fator de correção: 1/0.226 = 4.4248
+Limiar de assinatura por agência: >50% dos registros
+
+Entrada: C:\Users\Ivan\Desktop\HSPF\dados\00_brutos\iwand\IWAND-Nitrogen-CSV\in_situ_data\WQP_US_NO3.csv
+  574.767 registros. 1.877 postos
+  49 agências distintas
+
+======================================================================
+CLASSIFICAÇÃO DAS AGÊNCIAS
+======================================================================
+
+  [usgs_correto] 1 agências. 381 postos. 137.542 registros
+
+  [verificado_corrigir] 6 agências. 605 postos. 191.512 registros
+    21GAEPD_WQX                postos=  56  frac_NO3=0.988  frac_N=0.001
+    21IOWA_WQX                 postos=  52  frac_NO3=0.964  frac_N=0.036
+    ARDEQH2O_WQX               postos= 126  frac_NO3=0.406  frac_N=0.000
+    INSTOR_WQX                 postos= 142  frac_NO3=0.964  frac_N=0.010
+    MNPCA                      postos= 186  frac_NO3=0.914  frac_N=0.010
+    SDDENR_WQX                 postos=  43  frac_NO3=0.921  frac_N=0.005
+
+  [assinatura_corrigir] 25 agências. 587 postos. 155.878 registros
+    1119USBR_WQX               postos=   4  frac_NO3=0.880  frac_N=0.000
+    11NPSWRD_WQX               postos=  12  frac_NO3=0.677  frac_N=0.001
+    21COL001_WQX               postos=   5  frac_NO3=0.982  frac_N=0.000
+    21DELAWQ_WQX               postos=  12  frac_NO3=0.745  frac_N=0.001
+    21FLGW_WQX                 postos=  59  frac_NO3=0.715  frac_N=0.000
+    21KAN001_WQX               postos=  39  frac_NO3=0.988  frac_N=0.003
+    21NC03WQ                   postos=   8  frac_NO3=0.992  frac_N=0.008
+    21NCMONITORING             postos=  33  frac_NO3=1.000  frac_N=0.000
+    21NDHDWQ_WQX               postos=  18  frac_NO3=0.843  frac_N=0.000
+    21NEB001_WQX               postos=  11  frac_NO3=0.713  frac_N=0.001
+    21SC60WQ_WQX               postos=  69  frac_NO3=0.910  frac_N=0.002
+    21VASWCB                   postos=  35  frac_NO3=0.658  frac_N=0.000
+    BADRIVER_WQX               postos=   3  frac_NO3=0.734  frac_N=0.000
+    CEDEN                      postos=  18  frac_NO3=0.625  frac_N=0.026
+    EQUILIBRIUM                postos=  23  frac_NO3=0.998  frac_N=0.002
+    IDEQ_WQX                   postos=   2  frac_NO3=0.968  frac_N=0.000
+    IL_EPA_WQX                 postos=  14  frac_NO3=0.933  frac_N=0.008
+    MNDA_PESTICIDE             postos=   9  frac_NO3=0.943  frac_N=0.010
+    MWRD_WQX                   postos=   1  frac_NO3=0.996  frac_N=0.000
+    OKCONCOM_WQX               postos=   9  frac_NO3=0.997  frac_N=0.001
+    OREGONDEQ                  postos=  55  frac_NO3=0.539  frac_N=0.000
+    TCEQMAIN                   postos=  42  frac_NO3=0.808  frac_N=0.003
+    UTAHDWQ_WQX                postos=  57  frac_NO3=0.728  frac_N=0.000
+    WIDNR_WQX                  postos=  24  frac_NO3=0.575  frac_N=0.001
+    WI_MMSD                    postos=  25  frac_NO3=0.614  frac_N=0.000
+
+  [sem_assinatura] 17 agências. 304 postos. 89.835 registros
+    21AWIC                     postos=  21  frac_NO3=0.486
+    21FLEECO_WQX               postos=  50  frac_NO3=0.442
+    21FLHILL_WQX               postos=  35  frac_NO3=0.093
+    21FLLOX_WQX                postos=   6  frac_NO3=0.146
+    21FLMANA_WQX               postos=  13  frac_NO3=0.382
+    21FLSFWM_WQX               postos=  26  frac_NO3=0.089
+    21FLSWFD_WQX               postos=  11  frac_NO3=0.163
+    21PA_WQX                   postos=  33  frac_NO3=0.391
+    AWRC                       postos=  13  frac_NO3=0.110
+    CAPECRD_WQX                postos=   6  frac_NO3=0.429
+    CBP_WQX                    postos=  54  frac_NO3=0.161
+    MDDNR                      postos=   3  frac_NO3=0.134
+    MTWTRSHD_WQX               postos=   4  frac_NO3=0.104
+    NJHDG                      postos=  11  frac_NO3=0.499
+    OCDWEP_WQX                 postos=   5  frac_NO3=0.299
+    THURSTONCOUNTY             postos=  12  frac_NO3=0.198
+    TSWQC_WQX                  postos=   1  frac_NO3=0.331
+
+======================================================================
+RESULTADO DA CORREÇÃO
+======================================================================
+  registros corrigidos (÷0.226): 347.390
+  registros inalterados:               227.377
+  total (conferência):                 574.767
+
+======================================================================
+ESTATÍSTICAS POR GRUPO
+======================================================================
+Grupo                           Med. orig  Med. corr   P25 corr   P75 corr   Max corr   Postos
+------------------------------------------------------------------------------------------
+  usgs_correto                     0.5380     0.5380     0.2100     1.4600      67.00      381
+  verificado_corrigir              0.3164     1.4000     0.3640     4.0000     960.00      605
+  assinatura_corrigir              0.1130     0.5000     0.1900     1.3800     892.00      587
+  sem_assinatura                   0.0704     0.0704     0.0212     0.1982     145.72      304
+
+  GLOBAL                           0.2100     0.5000     0.1571     1.8543     960.00     1877
+
+  Mediana das medianas por posto:
+    Original : 0.1892 (artigo: 0.189; IQR [0.0599, 0.6328])
+    Corrigida: 0.4925 (IQR [0.1700, 1.8100])
+
+  ATENÇÃO: 21 registros negativos após correção (herdados do original)
+  Registros > 100 mg-N/L após correção: 27 em 24 postos
+
+CSV corrigido: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e4_nitrato\WQP_US_NO3_corrigido.csv
+  574.767 registros (mesmo total da entrada)
+Classificação das agências: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e4_nitrato\e4_03_classificacao_agencias.csv
+Diagnóstico: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e4_nitrato\e4_03_diagnostico_correcao.csv

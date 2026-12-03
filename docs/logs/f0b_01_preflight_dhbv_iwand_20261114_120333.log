@@ -1,0 +1,49 @@
+f0b_01_preflight_dhbv_iwand  —  2026-11-14 12:03:33
+Python 3.12.15; torch 2.14.1+cu130; CUDA True
+GPU: NVIDIA GeForce RTX 5050 Laptop GPU; VRAM total 7.93 GB
+
+[1] Config
+  observations: iwand_nitrogen
+  train: 1980/01/01 .. 2007/12/31
+  test : 2007/01/01 .. 2017/12/31
+  device: cuda:0; batch_size: 100; rho: 365; warmup: 365
+  output_dir: C:/Users/Ivan/Desktop/HSPF/modelo/saidas/fase0b_preflight_iwand
+  model_dir (checkpoints): C:/Users/Ivan/Desktop/HSPF/modelo/saidas/fase0b_preflight_iwand\model/
+  pretrained_model_dir: None
+
+[2] IwandLoader (treino e teste)
+  carregado em 7.9 s
+  x_phy          shape=(10227, 911, 3)
+  c_phy          shape=(911, 0)
+  x_nn           shape=(10227, 911, 3)
+  c_nn           shape=(911, 77)
+  xc_nn_norm     shape=(10227, 911, 80)
+  target         shape=(10227, 911, 1)
+  target (mm/d): NaN 27.31%  mediana 0.426  máx 241.5
+  teste x_phy      shape=(4018, 911, 3)
+  teste xc_nn_norm shape=(4018, 911, 80)
+  teste target     shape=(4018, 911, 1)
+  [OK ] 911 bacias
+  [OK ] treino = 10227 dias (1980-2007)
+  [OK ] teste = 4018 dias (2007-2017; 365 de aquecimento)
+  [OK ] alvo com 1 coluna (vazão)
+  [OK ] 77 atributos na rede, sem STR_QE_*
+  [OK ] forçantes HBV = [PREC, GATMP, PETINP]
+  [OK ] x_phy sem NaN
+  [OK ] GATMP em faixa de °C (média entre -10 e 30)
+  médias x_phy: PREC 2.753  GATMP 11.93  PETINP 4.312
+
+[3] Modelo δHBV
+  parâmetros treináveis da rede: 601,042
+  parâmetros dinâmicos HBV: {'Hbv': ['parBETA', 'parBETAET']}
+
+[4] Uma iteração de treino
+  grade: n_bacias=911, iterações/época=1132, passos_tempo=10227
+  iteração 1: perda=0.9993; tempo=5.71 s; finita=True
+  iteração 2: perda=1.2544; tempo=1.89 s; finita=True
+  pred['streamflow'] shape=(365, 100, 1); target shape=(365, 100, 1)
+  pico de VRAM alocada: 5.37 GB; reservada: 5.72 GB
+  estimativa: 35.6 min/época; 59.3 h para 100 épocas (só treino, sem avaliação)
+
+RESULTADO: pre-flight concluído sem erro.
+Log salvo em: C:\Users\Ivan\Desktop\HSPF\docs\logs\f0b_01_preflight_dhbv_iwand_20261114_120333.log

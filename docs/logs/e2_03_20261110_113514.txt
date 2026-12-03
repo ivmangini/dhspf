@@ -1,0 +1,20 @@
+e2_03_forcantes_hspf.py — 2026-11-10 11:33:05
+Postos: 1877; dias: 16071 (1980-01-01 a 2023-12-31); variáveis: ['PREC', 'GATMP', 'DTMPG', 'WINMOV', 'SOLRAD', 'PETINP']
+
+VALORES (todos os postos e dias)
+  PREC    [mm/dia ] min     0.000 | p1     0.000 | p50     0.099 | p99    33.439 | max   389.594
+  GATMP   [degC   ] min   -38.381 | p1   -15.299 | p50    14.553 | p99    30.135 | max    39.564
+  DTMPG   [degC   ] min   -36.734 | p1   -17.524 | p50     8.519 | p99    24.432 | max    28.359
+  WINMOV  [km/dia ] min     0.000 | p1    36.630 | p50   277.487 | p99   741.082 | max  2088.213
+  SOLRAD  [Ly/dia ] min    25.172 | p1    72.507 | p50   385.815 | p99   717.034 | max   890.903
+  PETINP  [mm/dia ] min   -13.395 | p1     0.012 | p50     4.517 | p99    10.616 | max    26.385
+
+  dias com piso de SPFH: 43.479 (0.14%)
+  dias com DTMPG > GATMP: 687.619 (2.28%)
+
+Saídas em C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e2_clima:
+  e2_03_forcantes_hspf.npy  (690.4 MB)
+  e2_03_marcas.npy  (28.8 MB)
+  e2_03_postos.csv  (0.0 MB)
+  e2_03_metadados.json  (0.0 MB)
+  e2_03_resumo_por_posto.csv  (0.2 MB)

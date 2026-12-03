@@ -1,0 +1,51 @@
+# .gitignore — projeto dHSPF (C:\Users\Ivan\Desktop\HSPF)
+# O git guarda só código, configs e documentação. Dados, saídas e referências grandes ficam fora.
+
+# --- Dados e saídas (grandes; não versionar) ---
+dados/
+modelo/saidas/
+
+# --- Referências e materiais externos ---
+HSPsquared-master/
+HSPsquared-master.zip
+HSPF model manual/
+0_arquivos e apresentacoes/
+modelo/*.zip
+modelo/hydrodl2-master/
+
+# --- Arquivos binários de modelo e de dados, onde quer que estejam ---
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.pickle
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.nc
+*.zip
+*.tar
+*.tar.gz
+*.parquet
+
+# --- Python, testes e Hydra ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+outputs/
+multirun/
+
+# --- Ferramentas e sistema ---
+.obsidian/
+.tmp.driveupload/
+.vscode/
+desktop.ini
+Thumbs.db
+~$*
+
+# --- Backups e pacotes ---
+*.orig_*
+*.tgz

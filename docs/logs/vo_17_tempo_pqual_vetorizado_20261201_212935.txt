@@ -1,0 +1,7 @@
+vo_17 2026-12-01T21:29:22 dispositivo=cuda NVIDIA GeForce RTX 5050 Laptop GPU torch=2.14.1+cu130
+730 dias (365 de aquecimento) x 400 bacias x nmul 4; IOQC/AOQC dinâmicos; mediana de 3 repetições (forward + backward)
+laço diário original:           2.382 s
+vetorizado, bloco   16:         0.054 s  (x 43.8)  dif. máx. conc. 5.34e-04 mg/L (rel. 5.6e-06)
+vetorizado, bloco   32:         0.045 s  (x 52.4)  dif. máx. conc. 5.34e-04 mg/L (rel. 5.7e-06)
+vetorizado, bloco   64:         0.031 s  (x 76.4)  dif. máx. conc. 1.66e-03 mg/L (rel. 1.1e-05)
+vetorizado, bloco  128:         0.048 s  (x 49.6)  dif. máx. conc. 1.22e-03 mg/L (rel. 2.8e-05)

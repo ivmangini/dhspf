@@ -1,0 +1,416 @@
+e4_02_verificar_unidades_wqp.py — 2026-11-10 14:16:40  MODO_TESTE=False
+wqp.get_results(ssl_check: 'bool' = True, legacy: 'bool' = True, **kwargs: 'Any') -> 'tuple[DataFrame, WQP_Metadata]'
+Postos sorteados (35): USGS-07189000, USGS-04027000, USGS-06610000, USGS-01208873, USGS-03609750, MNPCA-S007-111, MNPCA-S000-110, MNPCA-S002-193, MNPCA-S003-324, MNPCA-S003-089, INSTOR_WQX-2331, INSTOR_WQX-2596, INSTOR_WQX-2284, INSTOR_WQX-2257, INSTOR_WQX-1991, 21IOWA_WQX-10540001, 21IOWA_WQX-10220002, 21IOWA_WQX-15220006, 21IOWA_WQX-10460001, 21IOWA_WQX-10840001, 21GAEPD_WQX-RV_05_2165, 21GAEPD_WQX-RV_14_4460, 21GAEPD_WQX-RV_14_4438, 21GAEPD_WQX-RV_10_3386, 21GAEPD_WQX-RV_12_4091, SDDENR_WQX-460900, SDDENR_WQX-460840, SDDENR_WQX-460676, SDDENR_WQX-460905, SDDENR_WQX-460755, ARDEQH2O_WQX-ARK0007A, ARDEQH2O_WQX-OUA0042, ARDEQH2O_WQX-OUA0118, ARDEQH2O_WQX-WHI0004, ARDEQH2O_WQX-ARK0042
+
+  USGS-07189000 (USGS)
+    wqx3 (cache): 5936 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Nitrate (766); Inorganic nitrogen (nitrate and nitrite) (493)
+    unidade | especiação: mg/L | as N (880); mg/L | as NO3 (376)
+    especiação | método (nome): as N | Computation by NWIS algorithm (389); as NO3 | Computation by NWIS algorithm (377); as N | Nutrients, wf, Cd reduct, color (195); as N | NO3+NO2, wf, FCC,NaR, DA (112); as N | NO2+NO3, wu, ASF Cd-reduct(NWQL) (80); as N | nan (43)
+    USGSPCode: 631 (377); 71851 (377); 618 (377); 630 (116); 620 (12)
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/358; tudo ×0,226: 0/358; correta pela especiação: 358/358
+    dias com 1 registro original e valor no IWAND: 0
+
+  USGS-04027000 (USGS)
+    wqx3 (cache): 3495 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Nitrate (554); Inorganic nitrogen (nitrate and nitrite) (292)
+    unidade | especiação: mg/L | as N (523); mg/L | as NO3 (246)
+    especiação | método (nome): as N | Computation by NWIS algorithm (283); as NO3 | Computation by NWIS algorithm (271); as N | NO3+NO2, wf, FCC,NaR, DA (200); as N | Nutrients, wf, Cd reduct, color (36); as N | NO2+NO3, wf, Cd reduction ASF (34); as N | NO2+NO3, wu, ASF Cd-reduct(NWQL) (12)
+    USGSPCode: 631 (280); 618 (271); 71851 (271); 630 (12); 620 (12)
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/209; tudo ×0,226: 0/209; correta pela especiação: 205/209
+    dias com 1 registro original e valor no IWAND: 0
+
+  USGS-06610000 (USGS)
+    wqx3 (cache): 100 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Nitrate (10); Inorganic nitrogen (nitrate and nitrite) (6)
+    unidade | especiação: mg/L | as N (11); mg/L | as NO3 (5)
+    especiação | método (nome): as N | Computation by NWIS algorithm (5); as NO3 | Computation by NWIS algorithm (5); as N | Nutrients, wf, Cd reduct, color (4); as N | NO3+NO2, wf, FCC,NaR, DA (1); as N | nan (1)
+    USGSPCode: 631.0 (6); 71851.0 (5); 618.0 (5)
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 8/15; tudo ×0,226: 5/15; correta pela especiação: 13/15
+    dias com 1 registro original e valor no IWAND: 15
+    razão IWAND/original: mediana 0.9958; ≈1 (±2%): 8; ≈0,226 (±2%): 5; outras: 2
+
+  USGS-01208873 (USGS)
+    wqx3 (cache): 4088 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Nitrate (460); Inorganic nitrogen (nitrate and nitrite) (230)
+    unidade | especiação: mg/L | as N (460); mg/L | as NO3 (230)
+    especiação | método (nome): as N | Computation by NWIS algorithm (230); as NO3 | Computation by NWIS algorithm (230); as N | NO3+NO2, wf, FCC,NaR, DA (142); as N | Nutrients, wf, Cd reduct, color (64); as N | NO2+NO3, wf, Cd reduction ASF (24)
+    USGSPCode: 631 (230); 71851 (230); 618 (230)
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/228; tudo ×0,226: 0/228; correta pela especiação: 228/228
+    dias com 1 registro original e valor no IWAND: 0
+
+  USGS-03609750 (USGS)
+    wqx3 (cache): 100 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Nitrate (17); Inorganic nitrogen (nitrate and nitrite) (2)
+    unidade | especiação: mg/L | as N (10); mg/L | as NO3 (8)
+    especiação | método (nome): as NO3 | Computation by NWIS algorithm (9); as N | Computation by NWIS algorithm (8); as N | NO3+NO2, wf, FCC,NaR, DA (1); as N | Nutrients, wf, Cd reduct, color (1)
+    USGSPCode: 71851.0 (9); 618.0 (8); 631.0 (2)
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 7/18; tudo ×0,226: 7/18; correta pela especiação: 14/18
+    dias com 1 registro original e valor no IWAND: 18
+    razão IWAND/original: mediana 0.9964; ≈1 (±2%): 7; ≈0,226 (±2%): 7; outras: 4
+
+  MNPCA-S007-111 (MNPCA)
+    wqx3 (cache): 966 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (194); Nitrate + Nitrite (84)
+    unidade | especiação: mg/L | as N (278)
+    especiação | método (nome): as N | nan (278)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/245; tudo ×0,226: 245/245; correta pela especiação: 0/245
+    dias com 1 registro original e valor no IWAND: 233
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 233; outras: 0
+
+  MNPCA-S000-110 (MNPCA)
+    wqx3 (cache): 1113 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (227); Nitrate + Nitrite (52)
+    unidade | especiação: mg/L | as N (230)
+    especiação | método (nome): as N | nan (279)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/214; tudo ×0,226: 214/214; correta pela especiação: 0/214
+    dias com 1 registro original e valor no IWAND: 205
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 205; outras: 0
+
+  MNPCA-S002-193 (MNPCA)
+    wqx3 (cache): 1915 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (479); Nitrate + Nitrite (48)
+    unidade | especiação: mg/L | as N (496)
+    especiação | método (nome): as N | nan (527)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/480; tudo ×0,226: 480/480; correta pela especiação: 0/480
+    dias com 1 registro original e valor no IWAND: 469
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 469; outras: 0
+
+  MNPCA-S003-324 (MNPCA)
+    wqx3 (cache): 2491 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Nitrate (418); Nitrate + Nitrite (79); Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (39)
+    unidade | especiação: mg/L | as N (534)
+    especiação | método (nome): as N | nan (536)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/360; tudo ×0,226: 360/360; correta pela especiação: 0/360
+    dias com 1 registro original e valor no IWAND: 302
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 302; outras: 0
+
+  MNPCA-S003-089 (MNPCA)
+    wqx3 (cache): 1540 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (370); Nitrate + Nitrite (47)
+    unidade | especiação: mg/L | as N (388)
+    especiação | método (nome): as N | nan (417)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/372; tudo ×0,226: 372/372; correta pela especiação: 0/372
+    dias com 1 registro original e valor no IWAND: 361
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 361; outras: 0
+
+  INSTOR_WQX-2331 (INSTOR_WQX)
+    wqx3 (cache): 1826 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Nitrate + Nitrite (508)
+    unidade | especiação: mg/L | as N (508)
+    especiação | método (nome): as N | nan (508)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/343; tudo ×0,226: 343/343; correta pela especiação: 0/343
+    dias com 1 registro original e valor no IWAND: 322
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 322; outras: 0
+
+  INSTOR_WQX-2596 (INSTOR_WQX)
+    wqx3 (cache): 1425 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Nitrate + Nitrite (356)
+    unidade | especiação: mg/L | as N (354)
+    especiação | método (nome): as N | nan (356)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/307; tudo ×0,226: 307/307; correta pela especiação: 0/307
+    dias com 1 registro original e valor no IWAND: 274
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 274; outras: 0
+
+  INSTOR_WQX-2284 (INSTOR_WQX)
+    wqx3 (cache): 1266 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Nitrate + Nitrite (316)
+    unidade | especiação: mg/L | as N (316)
+    especiação | método (nome): as N | nan (316)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/283; tudo ×0,226: 283/283; correta pela especiação: 0/283
+    dias com 1 registro original e valor no IWAND: 256
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 256; outras: 0
+
+  INSTOR_WQX-2257 (INSTOR_WQX)
+    wqx3 (cache): 1387 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Nitrate + Nitrite (346)
+    unidade | especiação: mg/L | as N (346)
+    especiação | método (nome): as N | nan (346)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/281; tudo ×0,226: 278/281; correta pela especiação: 0/281
+    dias com 1 registro original e valor no IWAND: 226
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 226; outras: 0
+
+  INSTOR_WQX-1991 (INSTOR_WQX)
+    wqx3 (cache): 1253 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Nitrate + Nitrite (312)
+    unidade | especiação: mg/L | as N (312)
+    especiação | método (nome): as N | nan (312)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/275; tudo ×0,226: 273/275; correta pela especiação: 0/275
+    dias com 1 registro original e valor no IWAND: 246
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 246; outras: 0
+
+  21IOWA_WQX-10540001 (21IOWA_WQX)
+    wqx3 (cache): 1346 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (243); Nitrate + Nitrite (25); Nitrate (3)
+    unidade | especiação: mg/L | as N (266)
+    especiação | método (nome): as N | nan (271)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/247; tudo ×0,226: 247/247; correta pela especiação: 0/247
+    dias com 1 registro original e valor no IWAND: 247
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 247; outras: 0
+
+  21IOWA_WQX-10220002 (21IOWA_WQX)
+    wqx3 (cache): 1377 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (251); Nitrate + Nitrite (25)
+    unidade | especiação: mg/L | as N (275)
+    especiação | método (nome): as N | nan (276)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/272; tudo ×0,226: 272/272; correta pela especiação: 0/272
+    dias com 1 registro original e valor no IWAND: 272
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 272; outras: 0
+
+  21IOWA_WQX-15220006 (21IOWA_WQX)
+    wqx3 (cache): 1252 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (410); Nitrate (109)
+    unidade | especiação: mg/L | as N (515); mg/L | as NO3 (4)
+    especiação | método (nome): as N | nan (515); as NO3 | nan (4)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/518; tudo ×0,226: 518/518; correta pela especiação: 3/518
+    dias com 1 registro original e valor no IWAND: 517
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 517; outras: 0
+
+  21IOWA_WQX-10460001 (21IOWA_WQX)
+    wqx3 (cache): 1346 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (243); Nitrate + Nitrite (25); Nitrate (3)
+    unidade | especiação: mg/L | as N (267)
+    especiação | método (nome): as N | nan (271)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/259; tudo ×0,226: 259/259; correta pela especiação: 0/259
+    dias com 1 registro original e valor no IWAND: 259
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 259; outras: 0
+
+  21IOWA_WQX-10840001 (21IOWA_WQX)
+    wqx3 (cache): 1327 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (242); Nitrate + Nitrite (24)
+    unidade | especiação: mg/L | as N (266)
+    especiação | método (nome): as N | nan (266)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/262; tudo ×0,226: 262/262; correta pela especiação: 0/262
+    dias com 1 registro original e valor no IWAND: 261
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 261; outras: 0
+
+  21GAEPD_WQX-RV_05_2165 (21GAEPD_WQX)
+    wqx3 (cache): 980 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (200); Nitrate + Nitrite (24)
+    unidade | especiação: mg/L | as N (223)
+    especiação | método (nome): as N | nan (223); nan | nan (1)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/224; tudo ×0,226: 224/224; correta pela especiação: 0/224
+    dias com 1 registro original e valor no IWAND: 224
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 224; outras: 0
+
+  21GAEPD_WQX-RV_14_4460 (21GAEPD_WQX)
+    wqx3 (cache): 1633 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (345); Nitrate + Nitrite (25); Nitrate (1)
+    unidade | especiação: mg/L | as N (371)
+    especiação | método (nome): as N | nan (371)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/349; tudo ×0,226: 349/349; correta pela especiação: 0/349
+    dias com 1 registro original e valor no IWAND: 345
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 345; outras: 0
+
+  21GAEPD_WQX-RV_14_4438 (21GAEPD_WQX)
+    wqx3 (cache): 1191 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (239); Nitrate + Nitrite (25); Nitrate (1)
+    unidade | especiação: mg/L | as N (265)
+    especiação | método (nome): as N | nan (265)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/250; tudo ×0,226: 250/250; correta pela especiação: 0/250
+    dias com 1 registro original e valor no IWAND: 248
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 248; outras: 0
+
+  21GAEPD_WQX-RV_10_3386 (21GAEPD_WQX)
+    wqx3 (cache): 1821 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (418); Nitrate + Nitrite (25); Nitrate (1)
+    unidade | especiação: mg/L | as N (444)
+    especiação | método (nome): as N | nan (444)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/428; tudo ×0,226: 428/428; correta pela especiação: 0/428
+    dias com 1 registro original e valor no IWAND: 414
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 414; outras: 0
+
+  21GAEPD_WQX-RV_12_4091 (21GAEPD_WQX)
+    wqx3 (cache): 1244 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (334); Nitrate + Nitrite (18); Nitrate (3)
+    unidade | especiação: mg/L | as N (355)
+    especiação | método (nome): as N | nan (355)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/348; tudo ×0,226: 348/348; correta pela especiação: 0/348
+    dias com 1 registro original e valor no IWAND: 346
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 346; outras: 0
+
+  SDDENR_WQX-460900 (SDDENR_WQX)
+    wqx3 (cache): 2224 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (253); Nitrate (113); Nitrate + Nitrite (51)
+    unidade | especiação: mg/L | as N (197)
+    especiação | método (nome): as N | nan (247); nan | nan (170)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/347; tudo ×0,226: 347/347; correta pela especiação: 0/347
+    dias com 1 registro original e valor no IWAND: 328
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 328; outras: 0
+
+  SDDENR_WQX-460840 (SDDENR_WQX)
+    wqx3 (cache): 2296 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (356); Nitrate + Nitrite (51)
+    unidade | especiação: mg/L | as N (204)
+    especiação | método (nome): as N | nan (229); nan | nan (178)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/315; tudo ×0,226: 315/315; correta pela especiação: 0/315
+    dias com 1 registro original e valor no IWAND: 292
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 292; outras: 0
+
+  SDDENR_WQX-460676 (SDDENR_WQX)
+    wqx3 (cache): 1504 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (240); Nitrate + Nitrite (51); Nitrate (24)
+    unidade | especiação: mg/L | as N (123)
+    especiação | método (nome): nan | nan (169); as N | nan (146)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/237; tudo ×0,226: 237/237; correta pela especiação: 0/237
+    dias com 1 registro original e valor no IWAND: 224
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 224; outras: 0
+
+  SDDENR_WQX-460905 (SDDENR_WQX)
+    wqx3 (cache): 2079 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (226); Nitrate (109); Nitrate + Nitrite (52)
+    unidade | especiação: mg/L | as N (120)
+    especiação | método (nome): as N | nan (240); nan | nan (147)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/206; tudo ×0,226: 206/206; correta pela especiação: 0/206
+    dias com 1 registro original e valor no IWAND: 201
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 201; outras: 0
+
+  SDDENR_WQX-460755 (SDDENR_WQX)
+    wqx3 (cache): 2231 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (358); Nitrate + Nitrite (50)
+    unidade | especiação: mg/L | as N (151)
+    especiação | método (nome): as N | nan (239); nan | nan (169)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/244; tudo ×0,226: 244/244; correta pela especiação: 0/244
+    dias com 1 registro original e valor no IWAND: 232
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 232; outras: 0
+
+  ARDEQH2O_WQX-ARK0007A (ARDEQH2O_WQX)
+    wqx3 (cache): 1432 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (208); Nitrate + Nitrite (62)
+    unidade | especiação: mg/L | as N (62)
+    especiação | método (nome): nan | nan (208); as N | nan (62)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/260; tudo ×0,226: 260/260; correta pela especiação: 0/260
+    dias com 1 registro original e valor no IWAND: 260
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 260; outras: 0
+
+  ARDEQH2O_WQX-OUA0042 (ARDEQH2O_WQX)
+    wqx3 (cache): 1738 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (308); Nitrate + Nitrite (43)
+    unidade | especiação: mg/L | as N (43)
+    especiação | método (nome): nan | nan (308); as N | nan (43)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/300; tudo ×0,226: 300/300; correta pela especiação: 0/300
+    dias com 1 registro original e valor no IWAND: 300
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 300; outras: 0
+
+  ARDEQH2O_WQX-OUA0118 (ARDEQH2O_WQX)
+    wqx3 (cache): 1678 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (299); Nitrate + Nitrite (40)
+    unidade | especiação: mg/L | as N (40)
+    especiação | método (nome): nan | nan (299); as N | nan (40)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/265; tudo ×0,226: 265/265; correta pela especiação: 0/265
+    dias com 1 registro original e valor no IWAND: 265
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 265; outras: 0
+
+  ARDEQH2O_WQX-WHI0004 (ARDEQH2O_WQX)
+    wqx3 (cache): 1827 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (316); Nitrate + Nitrite (52)
+    unidade | especiação: mg/L | as N (52)
+    especiação | método (nome): nan | nan (316); as N | nan (52)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/364; tudo ×0,226: 364/364; correta pela especiação: 0/364
+    dias com 1 registro original e valor no IWAND: 364
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 364; outras: 0
+
+  ARDEQH2O_WQX-ARK0042 (ARDEQH2O_WQX)
+    wqx3 (cache): 1740 linhas; colunas identificadas: {'posto': 'Location_Identifier', 'data': 'Activity_StartDate', 'carac': 'Result_Characteristic', 'valor': 'Result_Measure', 'unidade': 'Result_MeasureUnit', 'especiacao': 'Result_MethodSpeciation', 'fracao': 'Result_SampleFraction', 'deteccao': 'Result_ResultDetectionCondition', 'metodo': 'ResultAnalyticalMethod_Identifier', 'metodo_nome': 'ResultAnalyticalMethod_Name', 'pcode': 'USGSpcode'}
+    características com 'nitrate': Inorganic nitrogen (nitrate and nitrite) ***retired***use Nitrate + Nitrite (297); Nitrate + Nitrite (52)
+    unidade | especiação: mg/L | as N (52)
+    especiação | método (nome): nan | nan (297); as N | nan (52)
+    USGSPCode: 
+    regra que reproduz o IWAND (dias que batem / dias em comum): nenhuma (×1): 0/288; tudo ×0,226: 288/288; correta pela especiação: 0/288
+    dias com 1 registro original e valor no IWAND: 288
+    razão IWAND/original: mediana 0.2260; ≈1 (±2%): 0; ≈0,226 (±2%): 288; outras: 0
+
+RESUMO: dias por agência × unidade original × especiação × razão IWAND/original
+     agencia unidade especiacao       classe_razao  dias
+ 21GAEPD_WQX    mg/L       as N    ≈0,226 (×0,226)  1576
+  21IOWA_WQX    mg/L       as N    ≈0,226 (×0,226)  1553
+  21IOWA_WQX    mg/L     as NO3    ≈0,226 (×0,226)     3
+ARDEQH2O_WQX    mg/L       as N    ≈0,226 (×0,226)   185
+  INSTOR_WQX    mg/L       as N    ≈0,226 (×0,226)  1324
+       MNPCA    mg/L       as N    ≈0,226 (×0,226)  1570
+  SDDENR_WQX    mg/L       as N    ≈0,226 (×0,226)   764
+        USGS    mg/L       as N              outra     5
+        USGS    mg/L       as N ≈1 (sem conversão)    15
+        USGS    mg/L     as NO3              outra     1
+        USGS    mg/L     as NO3    ≈0,226 (×0,226)    12
+
+REGRAS DE CONVERSÃO: dias em que cada regra reproduz o IWAND, por posto
+     agencia               Gauge-ID  nenhuma (×1)  tudo ×0,226  correta pela especiação  dias_em_comum              veredito
+        USGS          USGS-07189000             0            0                      358            358         IWAND correto
+        USGS          USGS-04027000             0            0                      205            209         IWAND correto
+        USGS          USGS-06610000             8            5                       13             15            indefinido
+        USGS          USGS-01208873             0            0                      228            228         IWAND correto
+        USGS          USGS-03609750             7            7                       14             18            indefinido
+       MNPCA         MNPCA-S007-111             0          245                        0            245 IWAND ×0,226 indevido
+       MNPCA         MNPCA-S000-110             0          214                        0            214 IWAND ×0,226 indevido
+       MNPCA         MNPCA-S002-193             0          480                        0            480 IWAND ×0,226 indevido
+       MNPCA         MNPCA-S003-324             0          360                        0            360 IWAND ×0,226 indevido
+       MNPCA         MNPCA-S003-089             0          372                        0            372 IWAND ×0,226 indevido
+  INSTOR_WQX        INSTOR_WQX-2331             0          343                        0            343 IWAND ×0,226 indevido
+  INSTOR_WQX        INSTOR_WQX-2596             0          307                        0            307 IWAND ×0,226 indevido
+  INSTOR_WQX        INSTOR_WQX-2284             0          283                        0            283 IWAND ×0,226 indevido
+  INSTOR_WQX        INSTOR_WQX-2257             0          278                        0            281 IWAND ×0,226 indevido
+  INSTOR_WQX        INSTOR_WQX-1991             0          273                        0            275 IWAND ×0,226 indevido
+  21IOWA_WQX    21IOWA_WQX-10540001             0          247                        0            247 IWAND ×0,226 indevido
+  21IOWA_WQX    21IOWA_WQX-10220002             0          272                        0            272 IWAND ×0,226 indevido
+  21IOWA_WQX    21IOWA_WQX-15220006             0          518                        3            518 IWAND ×0,226 indevido
+  21IOWA_WQX    21IOWA_WQX-10460001             0          259                        0            259 IWAND ×0,226 indevido
+  21IOWA_WQX    21IOWA_WQX-10840001             0          262                        0            262 IWAND ×0,226 indevido
+ 21GAEPD_WQX 21GAEPD_WQX-RV_05_2165             0          224                        0            224 IWAND ×0,226 indevido
+ 21GAEPD_WQX 21GAEPD_WQX-RV_14_4460             0          349                        0            349 IWAND ×0,226 indevido
+ 21GAEPD_WQX 21GAEPD_WQX-RV_14_4438             0          250                        0            250 IWAND ×0,226 indevido
+ 21GAEPD_WQX 21GAEPD_WQX-RV_10_3386             0          428                        0            428 IWAND ×0,226 indevido
+ 21GAEPD_WQX 21GAEPD_WQX-RV_12_4091             0          348                        0            348 IWAND ×0,226 indevido
+  SDDENR_WQX      SDDENR_WQX-460900             0          347                        0            347 IWAND ×0,226 indevido
+  SDDENR_WQX      SDDENR_WQX-460840             0          315                        0            315 IWAND ×0,226 indevido
+  SDDENR_WQX      SDDENR_WQX-460676             0          237                        0            237 IWAND ×0,226 indevido
+  SDDENR_WQX      SDDENR_WQX-460905             0          206                        0            206 IWAND ×0,226 indevido
+  SDDENR_WQX      SDDENR_WQX-460755             0          244                        0            244 IWAND ×0,226 indevido
+ARDEQH2O_WQX  ARDEQH2O_WQX-ARK0007A             0          260                        0            260 IWAND ×0,226 indevido
+ARDEQH2O_WQX   ARDEQH2O_WQX-OUA0042             0          300                        0            300 IWAND ×0,226 indevido
+ARDEQH2O_WQX   ARDEQH2O_WQX-OUA0118             0          265                        0            265 IWAND ×0,226 indevido
+ARDEQH2O_WQX   ARDEQH2O_WQX-WHI0004             0          364                        0            364 IWAND ×0,226 indevido
+ARDEQH2O_WQX   ARDEQH2O_WQX-ARK0042             0          288                        0            288 IWAND ×0,226 indevido
+
+VEREDITO POR AGÊNCIA (nº de postos)
+veredito      IWAND correto  IWAND ×0,226 indevido  indefinido
+agencia                                                       
+21GAEPD_WQX               0                      5           0
+21IOWA_WQX                0                      5           0
+ARDEQH2O_WQX              0                      5           0
+INSTOR_WQX                0                      5           0
+MNPCA                     0                      5           0
+SDDENR_WQX                0                      5           0
+USGS                      3                      0           2
+
+Tabelas em C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e4_nitrato
+Brutos do WQP em C:\Users\Ivan\Desktop\HSPF\dados\00_brutos\wqp

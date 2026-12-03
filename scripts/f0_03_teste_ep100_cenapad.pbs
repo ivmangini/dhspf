@@ -1,0 +1,93 @@
+#!/bin/bash
+# =============================================================================
+# f0_03_teste_ep100_cenapad.pbs — Projeto dHSPF, Fase 0
+# Avaliação (mode=test) do checkpoint da ÉPOCA 100 do dHBV/CAMELS 671,
+# produzido pela retomada 56–100 do job 1039485.ada (CENAPAD).
+#
+# Mesmas condições da avaliação da época 50 no CENAPAD (job 1039463.ada),
+# conforme RESUMO_CONTINUACAO_dHSPF_CENAPAD_20261114.md, seção 8:
+#   mode=test, device=cuda, gpu_id=0, model_dir=null, cópias do checkpoint e da
+#   normalização em output_dir/model/, caminhos dos dados sobrescritos para Linux,
+#   config científica herdada de config_dhbv_fase0 (sem alterações).
+# Única diferença: test.test_epoch=100 e a pasta de origem do checkpoint.
+#
+# Nada é alterado na pasta do treino; tudo é escrito numa pasta nova por job.
+# Submissão (no lovelace):
+#   qsub -q testegpu -N dhbv_ep100_teste -l walltime=00:30:00 -j oe \
+#        -o "$HOME/projetos/HSPF/docs/logs/dhbv_ep100_teste_pbs.log" \
+#        "$HOME/projetos/HSPF/scripts/f0_03_teste_ep100_cenapad.pbs"
+# =============================================================================
+
+set -uo pipefail
+trap 'echo "CODIGO_FINAL=$?"' EXIT
+
+# ---------------- caminhos (editar aqui) ----------------
+RAIZ="$HOME/projetos/HSPF"
+PY="$HOME/.conda/cenapad_miniconda3/envs/dhspf_cenapad/bin/python"
+TREINO="$RAIZ/modelo/saidas/fase0_dhbv_camels671/retomada_ep55_100_cenapad_1039485.ada"
+EPOCA=100
+JOB="${PBS_JOBID:-manual_$(date +%Y%m%dT%H%M%S)}"
+SAIDA="$RAIZ/modelo/saidas/fase0_dhbv_camels671/teste_ep${EPOCA}_cenapad_${JOB}"
+DADOS="$RAIZ/dados/00_brutos/camels/1-camels"
+# ---------------------------------------------------------
+
+export OMP_NUM_THREADS="${NCPUS:-2}"
+export MKL_NUM_THREADS="$OMP_NUM_THREADS"
+export OPENBLAS_NUM_THREADS="$OMP_NUM_THREADS"
+
+echo "JOB=$JOB"
+echo "SAIDA=$SAIDA"
+date -Iseconds
+hostname
+
+# 1) Pré-condições ------------------------------------------------------------
+for f in "$TREINO/model/hbv_ep${EPOCA}.pt" "$TREINO/model/normalization_statistics.json" \
+         "$DADOS/camels_daymetv2" "$DADOS/gage_id.npy"; do
+    if [ ! -s "$f" ]; then echo "ERRO: arquivo ausente ou vazio: $f"; exit 2; fi
+done
+if [ -e "$SAIDA" ]; then echo "ERRO: pasta de saída já existe: $SAIDA"; exit 3; fi
+
+"$PY" - <<'EOF' || exit 4
+import torch, dmg, hydrodl2
+print("Torch:", torch.__version__, "| dMG:", dmg.__version__, "| hydrodl2:", hydrodl2.__version__)
+assert torch.cuda.is_available(), "CUDA indisponível"
+p = torch.cuda.get_device_properties(0)
+print("GPU:", p.name, "| Memória visível (GiB):", round(p.total_memory / 1024**3, 3))
+EOF
+
+# 2) Cópias para a pasta do job (originais preservados) ------------------------
+mkdir -p "$SAIDA/model" || exit 5
+cp "$TREINO/model/hbv_ep${EPOCA}.pt" "$TREINO/model/normalization_statistics.json" "$SAIDA/model/" || exit 5
+sha256sum "$TREINO/model/hbv_ep${EPOCA}.pt" "$SAIDA/model/"*
+
+# 3) Avaliação ----------------------------------------------------------------
+cd "$RAIZ/modelo/generic_deltamodel-master" || exit 6
+"$PY" -u -m dmg \
+    --config-name config_dhbv_fase0 \
+    mode=test \
+    test.test_epoch=${EPOCA} \
+    device=cuda \
+    gpu_id=0 \
+    model_dir=null \
+    "output_dir=$SAIDA" \
+    "run_dir=$SAIDA/hydra_teste" \
+    "observations.data_path=$DADOS/camels_daymetv2" \
+    "observations.gage_info=$DADOS/gage_id.npy"
+echo "dmg terminou com código $?"
+
+# 4) Verificação independente das métricas ------------------------------------
+SAIDA="$SAIDA" "$PY" - <<'EOF' || exit 7
+import json, os, numpy as np
+saida = os.environ["SAIDA"]
+def ler(p):
+    d = json.load(open(p))
+    return json.loads(d) if isinstance(d, str) else d
+m = ler(os.path.join(saida, "metrics.json"))
+for k in ["nse", "kge", "flv", "fhv", "rmse_low"]:
+    v = np.asarray(m[k], dtype=float)
+    print(f"{k}: n={v.size} finitos={np.isfinite(v).sum()} mediana={np.nanmedian(v):.12f}")
+nse = np.asarray(m["nse"], dtype=float)
+assert nse.size == 671 and np.isfinite(nse).all(), "NSE não tem 671 valores finitos"
+print("AVALIACAO_CONCLUIDA")
+EOF
+date -Iseconds

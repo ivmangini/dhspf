@@ -1,0 +1,66 @@
+e1_02_catalogo_vazao_usgs.py — 2026-11-06 20:43:08 | MODO_TESTE=False
+Chave da API (API_USGS_PAT): CONFIGURADA
+
+[1] Séries de vazão média diária por estado (49 estados)
+   1/49 Alabama                  381 séries (já baixado, pulado)
+   2/49 Arizona                  542 séries (já baixado, pulado)
+   3/49 Arkansas                 279 séries (já baixado, pulado)
+   4/49 California              2444 séries (já baixado, pulado)
+   5/49 Colorado                1293 séries (já baixado, pulado)
+   6/49 Connecticut              204 séries (já baixado, pulado)
+   7/49 Delaware                  50 séries (já baixado, pulado)
+   8/49 District of Columbia       6 séries (já baixado, pulado)
+   9/49 Florida                 1031 séries (já baixado, pulado)
+  10/49 Georgia                  488 séries (já baixado, pulado)
+  11/49 Idaho                    925 séries (já baixado, pulado)
+  12/49 Illinois                 418 séries (já baixado, pulado)
+  13/49 Indiana                  395 séries (já baixado, pulado)
+  14/49 Iowa                     263 séries (já baixado, pulado)
+  15/49 Kansas                   374 séries (já baixado, pulado)
+  16/49 Kentucky                 341 séries (já baixado, pulado)
+  17/49 Louisiana                264 séries (já baixado, pulado)
+  18/49 Maine                    150 séries (já baixado, pulado)
+  19/49 Maryland                 275 séries (já baixado, pulado)
+  20/49 Massachusetts            235 séries (já baixado, pulado)
+  21/49 Michigan                 463 séries (já baixado, pulado)
+  22/49 Minnesota                367 séries (já baixado, pulado)
+  23/49 Mississippi              232 séries (já baixado, pulado)
+  24/49 Missouri                 401 séries (já baixado, pulado)
+  25/49 Montana                  907 séries (já baixado, pulado)
+  26/49 Nebraska                 357 séries (já baixado, pulado)
+  27/49 Nevada                   431 séries (já baixado, pulado)
+  28/49 New Hampshire            111 séries (já baixado, pulado)
+  29/49 New Jersey               218 séries (já baixado, pulado)
+  30/49 New Mexico               508 séries (já baixado, pulado)
+  31/49 New York                 698 séries (já baixado, pulado)
+  32/49 North Carolina           572 séries (já baixado, pulado)
+  33/49 North Dakota             284 séries (já baixado, pulado)
+  34/49 Ohio                     529 séries (já baixado, pulado)
+  35/49 Oklahoma                 354 séries (já baixado, pulado)
+  36/49 Oregon                   752 séries (já baixado, pulado)
+  37/49 Pennsylvania             652 séries (já baixado, pulado)
+  38/49 Rhode Island              65 séries (já baixado, pulado)
+  39/49 South Carolina           316 séries (já baixado, pulado)
+  40/49 South Dakota             263 séries (já baixado, pulado)
+  41/49 Tennessee                536 séries (já baixado, pulado)
+  42/49 Texas                    964 séries (já baixado, pulado)
+  43/49 Utah                     778 séries (já baixado, pulado)
+  44/49 Vermont                  115 séries (já baixado, pulado)
+  45/49 Virginia                 429 séries (já baixado, pulado)
+  46/49 Washington              1067 séries (já baixado, pulado)
+  47/49 West Virginia            301 séries (já baixado, pulado)
+  48/49 Wisconsin                796 séries (já baixado, pulado)
+  49/49 Wyoming                  701 séries (já baixado, pulado)
+  séries diárias: 24523 | estações distintas: 24373 | com mais de uma série: 145 | sem período: 745
+
+[2] Cadastro das estações: 24373 no catálogo | já salvas de execuções anteriores: 9200 | faltam: 15173 em 152 lotes (~13 min)
+
+[3] RESUMO DO CATÁLOGO
+  estações com vazão média diária: 24373
+  com período definido: 23628
+  com algum ano em 1980–2023: 16977
+  com coordenadas: 24373
+  com área de drenagem: 21304
+  tipos de local: ST=23092, ST-CA=543, ST-DCH=231, SP=141, ST-TS=72, FA-FON=66, LK=55, FA-STS=41, FA-DV=28, LA=23, ES=21, GW=14, SB-TSM=11, SB-GWD=10, FA-WWD=9, FA-OF=7, AT=3, WE=3, FA-CS=1, OC-CO=1, FA-PV=1
+
+Catálogo: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e1_vazao\e1_02_catalogo_estacoes_vazao.csv

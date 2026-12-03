@@ -1,0 +1,29 @@
+# Ambiente do PIPELINE DE DADOS do dHSPF (E0–E8). Sem torch: não treina modelo.
+# Criar:   conda env create -f C:\Users\Ivan\Desktop\HSPF\ambiente\environment.yml
+# Ativar:  conda activate dhspf-dados
+#
+# Por que estas versões:
+# - python 3.12: mesma versão do ambiente do modelo (dmgb_cuda: 3.12.15).
+# - numpy 2.x: o pickle final (E7) guarda arrays numpy; o dmgb_cuda tem numpy 2.5.4.
+#   Manter a mesma versão principal (2) evita incompatibilidade ao abrir o pickle.
+name: dhspf-dados
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy>=2,<3
+  - pandas
+  - pyarrow          # arquivos .parquet dos intermediários
+  - scipy
+  - xarray
+  - netcdf4          # só se um dia lermos os NetCDF do IWAND
+  - geopandas        # limites de bacia (.gpkg), pareamento espacial na E1
+  - pyogrio
+  - shapely
+  - matplotlib       # gráficos de verificação (E8)
+  - openpyxl         # ler a planilha de descrição dos atributos (.xlsx)
+  - tqdm             # barras de progresso
+  - requests
+  - pip
+  - pip:
+      - dataretrieval  # USGS: usar o módulo 'waterdata' (o 'nwis' está obsoleto)

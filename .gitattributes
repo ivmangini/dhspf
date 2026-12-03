@@ -1,0 +1,3 @@
+# Final de linha Unix (LF) nos scripts que rodam no CENAPAD (Linux)
+*.sh  text eol=lf
+*.pbs text eol=lf

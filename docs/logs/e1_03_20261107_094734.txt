@@ -1,0 +1,37 @@
+e1_03_pareamento_candidatos.py — 2026-11-07 09:47:27
+Postos do IWAND: 1877 | com vazão no próprio local (E1a): 270 | postos-alvo: 1607
+  postos-alvo por Group: I=1, II=24, III=249, IV=300, V=1033
+Estações no catálogo: 24373 | com período em 1980–2023, área e coordenadas: 14718
+Pares posto–estação até 50 km: 45682 (1591 postos têm alguma estação nesse raio)
+
+POSTOS-ALVO QUE GANHAM ESTAÇÃO (≥ 50 amostras de nitrato no período da vazão)
+  linhas = distância máxima (km); colunas = erro máximo de área
+         área ±5%  área ±10%  área ±20%  área ±30%
+dist_km                                           
+1             436        464        492        499
+5             549        600        660        683
+10            631        713        810        850
+25            714        851       1002       1057
+50            833       1023       1194       1268
+
+POSTOS-ALVO QUE GANHAM ESTAÇÃO (≥ 200 amostras de nitrato no período da vazão)
+  linhas = distância máxima (km); colunas = erro máximo de área
+         área ±5%  área ±10%  área ±20%  área ±30%
+dist_km                                           
+1             389        409        430        434
+5             483        521        569        586
+10            560        626        704        736
+25            630        749        886        948
+50            742        917       1094       1175
+
+(dos 1607 postos-alvo; somar aos 270 com vazão própria)
+
+DETALHE do cenário 10 km, área ±10%, ≥ 50 amostras (melhor estação por posto = menor erro de área, depois menor distância)
+  postos pareados: 713
+  por Group: II=17, III=211, IV=268, V=217
+  tipo de local da estação: ST=704, ST-TS=7, ST-CA=1, ST-DCH=1
+  estações usadas: 621 | estações que servem a mais de um posto: 75 (atendendo 167 postos)
+  distância: mediana 0.15 km | erro de área: mediana 0.7%
+
+Pares: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e1_vazao\e1_03_pares_candidatos.csv
+Tabela: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e1_vazao\e1_03_tabela_criterios.csv

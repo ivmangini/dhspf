@@ -1,0 +1,22 @@
+e1_07_limpar_converter_vazao.py — 2026-11-07 18:49:38
+Regras: remover ['BACKWATER', 'EQUIP', 'ICE', 'UNAVAIL']; marcar ESTIMATED; negativos → NaN; razão de áreas; fator 2.446576 (ft³/s·km⁻² → mm/dia)
+Postos: 951 | estações: 822 | séries 'Primary' no catálogo: 24470
+
+Tabela longa: 15.283.521 linhas (951 postos × 16071 dias)
+  motivo dos dias sem vazão (todos os postos): com vazão=11.706.986, sem registro=3.549.385, negativo=3.772, qualificador removido=23.324, valor vazio=54
+  dias com vazão marcados como estimados: 858.974
+  lâmina (mm/dia) nos dias com vazão: p1 0.001, mediana 0.455, p99 8.12, máx 245.9
+  razão de áreas (A_IWAND / A_estação): mín 0.637, mediana 1.0008, máx 1.509
+  postos com área da estação ausente no USGS (usou a do IWAND): 5
+  estações com duas séries resolvidas: USGS-03333700: 80c92e2d68e141a980fed6651f61ff3e (mais dias); USGS-04084445: 7cc7ffee785e4f70b5886758395c8d27 (mais dias)
+  postos marcados p/ revisão por negativos (> 1% dos dias): 9
+
+POSTOS POR Nº DE AMOSTRAS DE NITRATO COM VAZÃO NO MESMO DIA
+  ≥   1:  946 postos | só dias medidos (sem ESTIMATED):  946
+  ≥  50:  931 postos | só dias medidos (sem ESTIMATED):  922
+  ≥ 100:  882 postos | só dias medidos (sem ESTIMATED):  871
+  ≥ 200:  780 postos | só dias medidos (sem ESTIMATED):  683
+  sem nenhum dia com vazão: 2 postos
+
+Vazão: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e1_vazao\e1_07_vazao_diaria.parquet
+Resumo: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e1_vazao\e1_07_resumo_por_posto.csv

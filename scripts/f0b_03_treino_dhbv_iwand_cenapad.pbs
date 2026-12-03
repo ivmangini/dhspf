@@ -1,0 +1,99 @@
+#!/bin/bash
+# =============================================================================
+# f0b_03_treino_dhbv_iwand_cenapad.pbs — Projeto dHSPF, Fase 0b
+# Treino do baseline dHBV (vazão) nas 911 bacias IWAND, no CENAPAD (fila
+# miggpu24h), em segmentos de épocas encadeados com retomada por checkpoint.
+#
+# Config: conf/config_dhbv_iwand.yaml (mesmos hiperparâmetros do baseline
+# CAMELS, D22/D23), mode=train. Avaliação de teste é feita depois, em job próprio.
+#
+# Retomada (verificado em dmg/trainers/trainer.py e dmg/models/model_handler.py):
+#   - train.start_epoch=N carrega hbv_epN.pt e trainer_state_epN.pt de
+#     output_dir/model/ (model_dir=null) e começa na época N+1;
+#   - restaura otimizador e RNG (torch, CUDA, numpy);
+#   - train.epochs=M faz o laço ir até a época M (inclusive);
+#   - checkpoints a cada save_epoch=5; trainer_state anteriores são apagados
+#     (clear_prior=True), os hbv_ep*.pt ficam;
+#   - training_log.csv é REESCRITO a cada execução: este script copia-o para
+#     training_log_epA_B.csv ao fim de cada segmento.
+#
+# Variáveis (qsub -v): INICIO (época já concluída; 0 = treino novo) e FIM
+# (última época do segmento; múltiplo de 5).
+#
+# Submissão encadeada (lovelace): ver docs/log_fase0b_dhbv_iwand.md.
+# =============================================================================
+
+set -uo pipefail
+trap 'echo "CODIGO_FINAL=$?"' EXIT
+
+RAIZ="$HOME/projetos/HSPF"
+PY="$HOME/.conda/cenapad_miniconda3/envs/dhspf_cenapad/bin/python"
+DMG="$RAIZ/modelo/generic_deltamodel-master"
+DADOS="$RAIZ/dados/02_modelo_input"
+SAIDA="$RAIZ/modelo/saidas/fase0b_dhbv_iwand"
+MODELOS="$SAIDA/model"
+INICIO="${INICIO:?defina INICIO}"
+FIM="${FIM:?defina FIM}"
+JOB="${PBS_JOBID:-manual}"
+
+export OMP_NUM_THREADS="${NCPUS:-8}" MKL_NUM_THREADS="${NCPUS:-8}" OPENBLAS_NUM_THREADS="${NCPUS:-8}"
+
+echo "JOB=$JOB INICIO=$INICIO FIM=$FIM NCPUS=${NCPUS:-?}"
+date -Iseconds
+hostname
+
+# ---- verificações antes do treino -------------------------------------------
+if [ $((FIM % 5)) -ne 0 ] || [ "$FIM" -le "$INICIO" ]; then
+    echo "ERRO: FIM deve ser múltiplo de 5 e maior que INICIO"; exit 2
+fi
+for f in "$DADOS/iwand_nitrogen.pkl" "$DADOS/gage_id.npy" "$DADOS/folds.npy" \
+         "$DMG/src/dmg/core/data/loaders/iwand_loader.py" \
+         "$DMG/conf/config_dhbv_iwand.yaml" "$DMG/conf/observations/iwand_nitrogen.yaml"; do
+    if [ ! -s "$f" ]; then echo "ERRO: ausente ou vazio: $f"; exit 2; fi
+done
+sha256sum "$DADOS/iwand_nitrogen.pkl"
+
+if [ "$INICIO" -eq 0 ]; then
+    if ls "$MODELOS"/hbv_ep*.pt >/dev/null 2>&1; then
+        echo "ERRO: INICIO=0, mas já existem checkpoints em $MODELOS (não sobrescrever)"; exit 2
+    fi
+else
+    for f in "$MODELOS/hbv_ep${INICIO}.pt" "$MODELOS/trainer_state_ep${INICIO}.pt" \
+             "$MODELOS/normalization_statistics.json"; do
+        if [ ! -s "$f" ]; then echo "ERRO: falta para retomar: $f"; exit 2; fi
+        sha256sum "$f"
+    done
+fi
+
+"$PY" - <<'EOF' || exit 3
+import torch
+assert torch.cuda.is_available(), "CUDA indisponível"
+p = torch.cuda.get_device_properties(0)
+print(f"GPU: {p.name}; VRAM {p.total_memory/1e9:.2f} GB; torch {torch.__version__}")
+EOF
+
+# ---- treino -------------------------------------------------------------------
+cd "$DMG" || exit 3
+"$PY" -u -m dmg --config-name config_dhbv_iwand \
+    mode=train \
+    "output_dir=$SAIDA" \
+    "run_dir=$SAIDA/hydra/$JOB" \
+    model_dir=null \
+    "observations.data_path=$DADOS/iwand_nitrogen.pkl" \
+    "observations.gage_info=$DADOS/gage_id.npy" \
+    "observations.folds_path=$DADOS/folds.npy" \
+    "train.start_epoch=$INICIO" \
+    "train.epochs=$FIM"
+echo "dmg retornou $?"
+
+# ---- verificações depois do treino (o dMG pode capturar exceções e sair 0) ----
+[ -s "$SAIDA/training_log.csv" ] && cp "$SAIDA/training_log.csv" "$SAIDA/training_log_ep$((INICIO+1))_${FIM}.csv"
+for f in "$MODELOS/hbv_ep${FIM}.pt" "$MODELOS/trainer_state_ep${FIM}.pt" "$MODELOS/normalization_statistics.json"; do
+    if [ ! -s "$f" ]; then echo "ERRO: não encontrado após o treino: $f"; exit 4; fi
+done
+sha256sum "$MODELOS/hbv_ep${FIM}.pt" "$MODELOS/trainer_state_ep${FIM}.pt" "$MODELOS/normalization_statistics.json"
+ULT=$(awk -F, 'NR>1 && $1+0>m {m=$1+0} END {print m+0}' "$SAIDA/training_log.csv")
+echo "última época no training_log.csv: $ULT"
+if [ "$ULT" -ne "$FIM" ]; then echo "ERRO: log termina na época $ULT, esperado $FIM"; exit 5; fi
+echo "TREINO_CONCLUIDO: épocas $((INICIO+1))–$FIM"
+date -Iseconds

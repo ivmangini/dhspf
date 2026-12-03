@@ -1,0 +1,60 @@
+#!/bin/bash
+# =============================================================================
+# f0b_02_preflight_iwand_cenapad.pbs — Projeto dHSPF, Fase 0b
+# Pre-flight do baseline dHBV no IWAND no CENAPAD, em GPU ou em CPU, para medir
+# o tempo por iteração e escolher a fila do treino (decisão pendente).
+#
+# Roda scripts/f0b_01_preflight_dhbv_iwand.py (2 iterações de treino, sem salvar
+# modelo) com os caminhos do servidor. Saídas auxiliares em
+# modelo/saidas/fase0b_preflight_iwand/ (pasta de teste, pode ser apagada).
+#
+# Variável MODO (passada com qsub -v):
+#   MODO=gpu -> config como está (CudnnLstmModel, device=cuda)
+#   MODO=cpu -> device=cpu e model.nn.name=LstmModel (CudnnLstmModel exige GPU)
+#
+# Submissão (no lovelace), uma de cada:
+#   qsub -q testegpu -N pf_iwand_gpu -l walltime=00:30:00 -v MODO=gpu -j oe \
+#        -o "$HOME/projetos/HSPF/docs/logs/f0b_02_preflight_gpu_pbs.log" \
+#        "$HOME/projetos/HSPF/scripts/f0b_02_preflight_iwand_cenapad.pbs"
+#   qsub -q testes -N pf_iwand_cpu -l select=1:ncpus=4:mem=16gb -l walltime=00:50:00 -v MODO=cpu -j oe \
+#        -o "$HOME/projetos/HSPF/docs/logs/f0b_02_preflight_cpu_pbs.log" \
+#        "$HOME/projetos/HSPF/scripts/f0b_02_preflight_iwand_cenapad.pbs"
+# =============================================================================
+
+set -uo pipefail
+trap 'echo "CODIGO_FINAL=$?"' EXIT
+
+RAIZ="$HOME/projetos/HSPF"
+PY="$HOME/.conda/cenapad_miniconda3/envs/dhspf_cenapad/bin/python"
+DADOS="$RAIZ/dados/02_modelo_input"
+MODO="${MODO:-gpu}"
+
+NTHR="${NCPUS:-4}"
+export OMP_NUM_THREADS="$NTHR" MKL_NUM_THREADS="$NTHR" OPENBLAS_NUM_THREADS="$NTHR"
+
+echo "JOB=${PBS_JOBID:-manual} MODO=$MODO NCPUS=$NTHR"
+date -Iseconds
+hostname
+lscpu | grep -E "Model name|^CPU\(s\)" || true
+
+for f in "$DADOS/iwand_nitrogen.pkl" "$DADOS/gage_id.npy" "$DADOS/folds.npy" \
+         "$RAIZ/modelo/generic_deltamodel-master/src/dmg/core/data/loaders/iwand_loader.py" \
+         "$RAIZ/modelo/generic_deltamodel-master/conf/config_dhbv_iwand.yaml" \
+         "$RAIZ/modelo/generic_deltamodel-master/conf/observations/iwand_nitrogen.yaml" \
+         "$RAIZ/scripts/f0b_01_preflight_dhbv_iwand.py"; do
+    if [ ! -s "$f" ]; then echo "ERRO: ausente ou vazio: $f"; exit 2; fi
+done
+sha256sum "$DADOS/iwand_nitrogen.pkl"
+
+EXTRA=()
+if [ "$MODO" = "cpu" ]; then
+    EXTRA=(device=cpu model.nn.name=LstmModel)
+fi
+
+cd "$RAIZ/scripts" || exit 3
+"$PY" -u "$RAIZ/scripts/f0b_01_preflight_dhbv_iwand.py" \
+    "observations.data_path=$DADOS/iwand_nitrogen.pkl" \
+    "observations.gage_info=$DADOS/gage_id.npy" \
+    "observations.folds_path=$DADOS/folds.npy" \
+    "${EXTRA[@]}"
+date -Iseconds

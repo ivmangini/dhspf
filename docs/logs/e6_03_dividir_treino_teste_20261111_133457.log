@@ -1,0 +1,61 @@
+
+============================================================
+E6-03 — DIVISÃO TREINO/TESTE E K-FOLD ESPACIAL
+============================================================
+
+─── DIVISÃO TEMPORAL (D16) ───
+  Treino: 1980-01-01 a 2014-12-31 (12784 dias, 79.5%)
+  Teste:  2015-01-01 a 2023-12-31 (3287 dias, 20.5%)
+
+─── K-FOLD ESPACIAL (D17) ───
+  Folds: 5
+  Grupos: 825
+  Semente: 42
+
+  Postos por fold:
+    Fold 0: 183 postos (165 grupos)
+    Fold 1: 182 postos (165 grupos)
+    Fold 2: 182 postos (165 grupos)
+    Fold 3: 182 postos (165 grupos)
+    Fold 4: 182 postos (165 grupos)
+
+  Desbalanceamento: max/min = 1.005
+
+─── COMIDS COMPARTILHADOS POR FOLD ───
+  Fold 0: 16 COMIDs compartilhados (34 postos)
+  Fold 1: 15 COMIDs compartilhados (32 postos)
+  Fold 2: 15 COMIDs compartilhados (32 postos)
+  Fold 3: 15 COMIDs compartilhados (32 postos)
+  Fold 4: 16 COMIDs compartilhados (33 postos)
+
+─── DISTRIBUIÇÃO POR GRUPO IWAND ───
+  Grupo I:
+    Fold 0: 39
+    Fold 1: 32
+    Fold 2: 29
+    Fold 3: 37
+    Fold 4: 41
+  Grupo II:
+    Fold 0: 6
+    Fold 1: 4
+    Fold 2: 9
+    Fold 3: 9
+    Fold 4: 8
+  Grupo III:
+    Fold 0: 49
+    Fold 1: 33
+    Fold 2: 42
+    Fold 3: 48
+    Fold 4: 32
+  Grupo IV:
+    Fold 0: 40
+    Fold 1: 65
+    Fold 2: 52
+    Fold 3: 55
+    Fold 4: 53
+  Grupo V:
+    Fold 0: 49
+    Fold 1: 48
+    Fold 2: 50
+    Fold 3: 33
+    Fold 4: 48

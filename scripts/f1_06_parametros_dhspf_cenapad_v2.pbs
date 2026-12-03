@@ -1,0 +1,109 @@
+#!/bin/bash
+# =============================================================================
+# f1_06_parametros_dhspf_cenapad.pbs — Projeto dHSPF, Fase 1
+# Extrai os parâmetros físicos aprendidos por bacia (teste 2008–2017) rodando a
+# avaliação do dMG com o gravador de scripts/f1_06_parametros_aprendidos_dhspf_v2.py.
+# Cópia de f1_04_teste_dhspf_iwand_cenapad.pbs (2026-11-22); muda só o passo 3
+# (python do f1_06 no lugar de -m dmg) e a pasta de saída (param_ep<N>_<job>).
+#
+# Variáveis (qsub -v): EXP (A ou B, obrigatória), EPOCA (padrão 100).
+# BATCH e NMUL são lidos de experimento.txt (nmul do teste = nmul do treino).
+#
+# Mesmo padrão de f0_03_teste_ep100_cenapad.pbs (CAMELS): mode=test, device=cuda,
+# model_dir=null, cópias do checkpoint e da normalização em output_dir/model/,
+# pasta nova por job; config científica herdada de config_dhspf_iwand (sem mudança).
+# Teste: 2007/01/01–2017/12/31; o dMG retira os 365 dias de aquecimento, então as
+# métricas cobrem 2008-01-01..2017-12-31 (D16-rev, D23).
+#
+# Submissão (no lovelace):
+#   qsub -q testegpu -N iw_dhspf_param -l walltime=00:30:00 -j oe -v EXP=A,EPOCA=100 \
+#        -o "$HOME/projetos/HSPF/docs/logs/f1_06_param_A_ep100_pbs.log" \
+#        "$HOME/projetos/HSPF/scripts/f1_06_parametros_dhspf_cenapad_v2.pbs"
+#   (se estourar 30 min: mesma linha com -q miggpu24h -l walltime=04:00:00)
+# =============================================================================
+
+set -uo pipefail
+trap 'echo "CODIGO_FINAL=$?"' EXIT
+
+# ---------------- caminhos (editar aqui) ----------------
+RAIZ="$HOME/projetos/HSPF"
+PY="$HOME/.conda/cenapad_miniconda3/envs/dhspf_cenapad/bin/python"
+EXP="${EXP:?defina EXP (A ou B)}"
+TREINO="$RAIZ/modelo/saidas/fase1_dhspf_iwand_${EXP}"
+EPOCA="${EPOCA:-100}"
+JOB="${PBS_JOBID:-manual_$(date +%Y%m%dT%H%M%S)}"
+SAIDA="$TREINO/param_ep${EPOCA}_${JOB}"
+DADOS="$RAIZ/dados/02_modelo_input"
+# ---------------------------------------------------------
+
+export OMP_NUM_THREADS="${NCPUS:-2}" MKL_NUM_THREADS="${NCPUS:-2}" OPENBLAS_NUM_THREADS="${NCPUS:-2}"
+
+echo "JOB=$JOB EXP=$EXP EPOCA=$EPOCA"
+echo "SAIDA=$SAIDA"
+date -Iseconds
+hostname
+
+# 1) Pré-condições ------------------------------------------------------------
+for f in "$TREINO/model/hspf_ep${EPOCA}.pt" "$TREINO/model/normalization_statistics.json" \
+         "$TREINO/experimento.txt" \
+         "$DADOS/iwand_nitrogen.pkl" "$DADOS/gage_id.npy" "$DADOS/folds.npy"; do
+    if [ ! -s "$f" ]; then echo "ERRO: arquivo ausente ou vazio: $f"; exit 2; fi
+done
+if [ -e "$SAIDA" ]; then echo "ERRO: pasta de saída já existe: $SAIDA"; exit 3; fi
+NMUL=$(sed -n 's/.*NMUL=\([0-9]*\).*/\1/p' "$TREINO/experimento.txt")
+if [ -z "$NMUL" ]; then echo "ERRO: NMUL não encontrado em $TREINO/experimento.txt"; exit 2; fi
+echo "experimento: $(cat "$TREINO/experimento.txt") -> model.phy.nmul=$NMUL"
+
+"$PY" - <<'EOF' || exit 4
+import torch, dmg, hydrodl2
+print("Torch:", torch.__version__, "| dMG:", dmg.__version__, "| hydrodl2:", hydrodl2.__version__)
+assert torch.cuda.is_available(), "CUDA indisponível"
+p = torch.cuda.get_device_properties(0)
+print("GPU:", p.name, "| Memória visível (GiB):", round(p.total_memory / 1024**3, 3))
+EOF
+
+# 2) Cópias para a pasta do job (originais preservados) ------------------------
+mkdir -p "$SAIDA/model" || exit 5
+cp "$TREINO/model/hspf_ep${EPOCA}.pt" "$TREINO/model/normalization_statistics.json" "$SAIDA/model/" || exit 5
+sha256sum "$DADOS/iwand_nitrogen.pkl" "$TREINO/model/hspf_ep${EPOCA}.pt" "$SAIDA/model/"*
+
+# 3) Avaliação ----------------------------------------------------------------
+cd "$RAIZ/modelo/generic_deltamodel-master" || exit 6
+"$PY" -u "$RAIZ/scripts/f1_06_parametros_aprendidos_dhspf_v2.py" \
+    --config-name config_dhspf_iwand \
+    mode=test \
+    test.test_epoch=${EPOCA} \
+    device=cuda \
+    gpu_id=0 \
+    model_dir=null \
+    "output_dir=$SAIDA" \
+    "run_dir=$SAIDA/hydra_teste" \
+    "observations.data_path=$DADOS/iwand_nitrogen.pkl" \
+    "observations.gage_info=$DADOS/gage_id.npy" \
+    "observations.folds_path=$DADOS/folds.npy" \
+    "model.phy.nmul=$NMUL"
+RC=$?
+echo "dmg terminou com código $RC"
+if [ "$RC" -ne 0 ]; then echo "ERRO: dmg saiu com código $RC"; exit 6; fi
+
+# 4) Verificação independente das métricas ------------------------------------
+SAIDA="$SAIDA" "$PY" - <<'EOF' || exit 7
+import json, os, numpy as np
+saida = os.environ["SAIDA"]
+def ler(p):
+    d = json.load(open(p))
+    return json.loads(d) if isinstance(d, str) else d
+m = ler(os.path.join(saida, "metrics.json"))
+print("chaves:", sorted(m.keys()))
+for k in ["nse", "kge", "flv", "fhv", "rmse_low", "rmse_high", "corr"]:
+    if k not in m:
+        print(f"{k}: ausente"); continue
+    v = np.asarray(m[k], dtype=float)
+    print(f"{k}: n={v.size} finitos={np.isfinite(v).sum()} mediana={np.nanmedian(v):.6f} "
+          f"p25={np.nanpercentile(v,25):.6f} p75={np.nanpercentile(v,75):.6f}")
+nse = np.asarray(m["nse"], dtype=float)
+assert nse.size == 911, f"NSE com {nse.size} valores, esperado 911"
+print(f"NSE < 0 em {(nse < 0).sum()} bacias; NaN em {(~np.isfinite(nse)).sum()}")
+print("AVALIACAO_CONCLUIDA")
+EOF
+date -Iseconds

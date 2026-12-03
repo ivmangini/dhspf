@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dhspf"
+version = "0.0.1"
+description = "Differentiable HSPF (PyTorch port of HSPsquared modules) for dPL"
+requires-python = ">=3.9"
+dependencies = ["torch", "numpy"]
+
+[project.optional-dependencies]
+test = ["pytest", "hydrodl2"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

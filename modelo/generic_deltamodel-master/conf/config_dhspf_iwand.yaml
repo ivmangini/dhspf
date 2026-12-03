@@ -1,0 +1,228 @@
+# =============================================================================
+# config_dhspf_iwand.yaml — Projeto dHSPF, Fase 1: primeiro treino dHSPF no IWAND (só vazão)
+#
+# Base: conf/config_dhbv_iwand.yaml (baseline δHBV, D23/D24), com os MESMOS
+# hiperparâmetros de treino e da rede (LSTM, perda RmseCombLoss, 100 épocas,
+# rho/warmup 365, nmul 16), EXCETO batch 400 (decisão de 2026-11-18, opção B:
+# na GPU o custo por iteração quase não depende do lote; pre-flights 1040888/1040894).
+# Muda o modelo físico:
+#   - phy: Hspf (pacote modelo/dhspf, via ponte dmg/models/phy_models/hspf.py; A1)
+#   - neve grau-dia; IMPLND e PQUAL desligados (D26)
+#   - faixas do BASINS TN6 (3A); LZETP dinâmico (4b)
+#   - SLSUR por bacia = TOT_BASIN_SLOPE (%) / 100 (B2; IwandSampler); LSUR 400 ft e
+#     MELEV fixos do código (sem atributo; MELEV sem efeito na neve grau-dia)
+#
+# Executar (PC):  python -m dmg --config-name config_dhspf_iwand
+# No CENAPAD: sobrescrever output_dir, run_dir, observations.data_path/gage_info/folds_path.
+# =============================================================================
+
+defaults:
+  - _self_
+  - hydra: settings
+  - observations: iwand_nitrogen
+
+name: ${model.nn.name}-${model.phy.name}
+
+
+## General -------------------------------#
+mode: train  # train, test, train_test, sim
+
+seed: 111111
+cache_states: False
+device: cuda
+gpu_id: 0
+
+data_loader: IwandLoader
+data_sampler: IwandSampler  # HydroSampler + basin_params (SLSUR por bacia)
+trainer: Trainer
+
+# Saídas (checkpoints em output_dir/model/, simulações em output_dir/sim/)
+output_dir: C:/Users/Ivan/Desktop/HSPF/modelo/saidas/fase1_dhspf_iwand
+run_dir: C:/Users/Ivan/Desktop/HSPF/modelo/saidas/fase1_dhspf_iwand/hydra
+model_dir: null
+
+
+## Training ------------------------------#
+train:
+  start_time: 1980/01/01
+  end_time: 2007/12/31
+  target: [streamflow]
+  optimizer:
+    name: Adadelta
+  lr: 1.0
+  lr_scheduler:
+    name: none
+    step_size: 10
+    gamma: 0.5
+  loss_function:
+    name: RmseCombLoss
+
+  batch_size: 400  # δHBV: 100 (ver cabeçalho)
+  epochs: 100
+  start_epoch: 0
+  save_epoch: 5
+
+
+## Evaluation -------------------------------#
+test:
+  start_time: 2007/01/01
+  end_time: 2017/12/31
+  batch_size: 25
+  test_epoch: 50
+
+
+## Inference -------------------------------#
+sim:
+  start_time: 2007/01/01
+  end_time: 2017/12/31
+  batch_size: 25
+
+
+## Differentiable Model -----------------------------#
+model:
+  rho: 365
+  warmup: 365
+  use_log_norm: [PREC]
+  output_unit: mm/d  # options: mm/d, m3/s, ft3/s
+
+  phy:
+    name: [Hspf]
+    nmul: 16          # como no δHBV (D23-3); custo do dHSPF a medir no pre-flight
+    warmup_states: True
+    dy_drop: 0.0
+    dynamic_params:
+      Hspf: [LZETP]   # decisão 4b (manual PWAT-PARM1, VLEFG)
+
+    routing: True
+    nearzero: 1e-5
+
+    forcings: [
+      PREC,
+      GATMP,
+      PETINP,
+    ]
+    # O Hspf lê a ordem das forçantes de `variables` (sem ela, assume [prcp, pet]
+    # e leria GATMP como PET). Mesma ordem de `forcings`.
+    variables: [PREC, GATMP, PETINP]
+    attributes: [TOT_BASIN_SLOPE]   # crus (c_phy), só para basin_params
+    # Parâmetros FIXOS por bacia (não aprendidos), via IwandSampler:
+    # TOT_BASIN_SLOPE = declividade média em % (Chang et al. 2026, Tab. 2) -> SLSUR ft/ft.
+    # Limites = Min/Max do manual (PWAT-PARM2: SLSUR 0,000001-10).
+    basin_params_from_attributes:
+      SLSUR: {attribute: TOT_BASIN_SLOPE, factor: 0.01, min: 1.0e-6, max: 10.0}
+
+    hspf:
+      snow: {SNOPFG: 1}   # neve grau-dia (D26-2); IMPLND e PQUAL desligados (D26-1)
+      # Faixas: BASINS TN6, coluna POSSIBLE, p. 29-30 (claude/dhspf_faixas_tn6.md, decisão 3A).
+      # INFILD mantém o máximo do manual (2.0). KMELT/TBASE: provisórias do código.
+      parameter_bounds:
+        LZSN: [2.0, 15.0]
+        INFILT: [0.001, 0.50]
+        AGWRC: [0.85, 0.999]
+        FOREST: [0.0, 0.95]
+        INFEXP: [1.0, 3.0]
+        INFILD: [1.0, 2.0]
+        DEEPFR: [0.0, 0.50]
+        BASETP: [0.0, 0.20]
+        AGWETP: [0.0, 0.20]
+        CEPSC: [0.01, 0.40]
+        UZSN: [0.05, 2.0]
+        NSUR: [0.05, 0.50]
+        INTFW: [1.0, 10.0]
+        IRC: [0.3, 0.85]
+        LZETP: [0.1, 0.9]
+        SNOWCF: [1.0, 2.0]
+        COVIND: [0.1, 10.0]
+        TSNOW: [30.0, 40.0]
+        MWATER: [0.005, 0.2]
+        MGMELT: [0.0, 0.1]
+
+  nn:
+    name: CudnnLstmModel  # LstmModel for CPU
+    dropout: 0.5
+    hidden_size: 256
+
+    forcings: [
+      PREC,
+      GATMP,
+      PETINP,
+    ]
+    attributes: [
+      AreaSqKM,
+      CAT_AGRICULTURE_2011,
+      CAT_AWCAVE,
+      CAT_BASIN_SLOPE,
+      CAT_BFI,
+      CAT_CLAYAVE,
+      CAT_DEVELOPED_2011,
+      CAT_ELEV_MEAN,
+      CAT_EVI_JAS_2012,
+      CAT_FOREST_2011,
+      CAT_KFACT,
+      CAT_NSEP2010,
+      CAT_OM,
+      CAT_PERMAVE,
+      CAT_POPDENS10,
+      CAT_ROCKDEP,
+      CAT_SALINAVE,
+      CAT_SANDAVE,
+      CAT_SILTAVE,
+      CAT_TILES_Early90s,
+      CAT_TWI,
+      CAT_WBM_AET,
+      CAT_WBM_PET,
+      CAT_WBM_PPT,
+      CAT_WBM_RUN,
+      CAT_WBM_SNW,
+      CAT_WBM_STO,
+      CAT_WBM_TAV,
+      CAT_WETLANDS_2011,
+      CAT_pH,
+      FTYPE_ArtificialPath,
+      FTYPE_CanalDitch,
+      FTYPE_StreamRiver,
+      Lat,
+      Lon,
+      STR_BANKFULL_DEPTH,
+      STR_BANKFULL_WIDTH,
+      STR_StreamOrde,
+      STR_Tidal,
+      TOT_AGRICULTURE_2011,
+      TOT_ALFALFA_2023,
+      TOT_AWCAVE,
+      TOT_BASIN_SLOPE,
+      TOT_BFI,
+      TOT_CLAYAVE,
+      TOT_CONTACT,
+      TOT_CORN_2023,
+      TOT_DEVELOPED_2011,
+      TOT_ELEV_MEAN,
+      TOT_EVI_JAS_2012,
+      TOT_FOREST_2011,
+      TOT_KFACT,
+      TOT_NDAMS2010,
+      TOT_NID_STORAGE2010,
+      TOT_NONALFALFA_2023,
+      TOT_NORM_STORAGE2010,
+      TOT_OM,
+      TOT_PERMAVE,
+      TOT_POPDENS10,
+      TOT_ROCKDEP,
+      TOT_SALINAVE,
+      TOT_SANDAVE,
+      TOT_SILTAVE,
+      TOT_SOYBEANS_2023,
+      TOT_TILES_Early90s,
+      TOT_TWI,
+      TOT_WBM_AET,
+      TOT_WBM_PET,
+      TOT_WBM_PPT,
+      TOT_WBM_RUN,
+      TOT_WBM_SNW,
+      TOT_WBM_STO,
+      TOT_WBM_TAV,
+      TOT_WETLANDS_2011,
+      TOT_WINTERWHEAT_2023,
+      TOT_pH,
+      WSHDBDSqKM,
+    ]

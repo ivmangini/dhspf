@@ -1,0 +1,24 @@
+e2_02_inspecionar_netcdf.py — 2026-11-10 10:14:57
+
+[1] ÍNDICE DO ZIP (40.3 GB compactado)
+  arquivos: 1877; tamanho descompactado: 44.9 GB
+  por pasta (nº de arquivos, GB, maior arquivo em MB):
+                          n    gb  maior_mb
+pasta                                      
+IWAND-Nitrogen-NETCDF  1877 44.93   5541.23
+  extensões: {'.nc': 1877}
+  exemplos de nomes:
+    IWAND-Nitrogen-NETCDF/Nitrogen_USGS-01193050.nc
+    IWAND-Nitrogen-NETCDF/Nitrogen_USGS-01116617.nc
+    IWAND-Nitrogen-NETCDF/Nitrogen_USGS-01189030.nc
+    IWAND-Nitrogen-NETCDF/Nitrogen_USGS-01192704.nc
+    IWAND-Nitrogen-NETCDF/Nitrogen_USGS-01208049.nc
+    IWAND-Nitrogen-NETCDF/Nitrogen_USGS-01192050.nc
+    IWAND-Nitrogen-NETCDF/Nitrogen_USGS-01203000.nc
+    IWAND-Nitrogen-NETCDF/Nitrogen_USGS-01111230.nc
+
+[2] ARQUIVOS NetCDF: 1877; com 'clima'/'climate' no nome: 0
+  Nenhum arquivo de clima identificado pelo nome. Veja o CSV do índice e me mande
+  as primeiras linhas da tabela por pasta; ajusto o filtro.
+
+Índice do zip: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e2_clima\e2_02_conteudo_zip_netcdf.csv

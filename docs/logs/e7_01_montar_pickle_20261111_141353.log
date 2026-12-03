@@ -1,0 +1,44 @@
+
+============================================================
+E7-01 — PICKLE E ARQUIVOS FINAIS PARA O dMG
+============================================================
+
+─── PICKLE ───
+  Arquivo: C:\Users\Ivan\Desktop\HSPF\dados\02_modelo_input\iwand_nitrogen.pkl
+  Tamanho: 0.87 GB
+  forcings:   float32 [911, 16071, 14]
+  target:     float32 [911, 16071, 2]
+  attributes: float32 [911, 90]
+
+─── FORÇANTES (14 var) ───
+  [ 0] PREC                       min=0.0000  max=290.6430  mean=2.7723
+  [ 1] GATMP                      min=-36.1330  max=39.5640  mean=12.1752
+  [ 2] DTMPG                      min=-36.7344  max=27.6743  mean=6.5170
+  [ 3] WINMOV                     min=0.0000  max=2088.2126  mean=301.2290
+  [ 4] SOLRAD                     min=25.1725  max=857.8256  mean=380.7073
+  [ 5] PETINP                     min=-10.8270  max=19.4830  mean=4.4297
+  [ 6] FERT_N                     min=0.0011  max=0.0388  mean=0.0127
+  [ 7] MANURE_N                   min=0.0000  max=0.6359  mean=0.0552
+  [ 8] DEP_NH4                    min=0.0000  max=0.1380  mean=0.0038
+  [ 9] DEP_NO3                    min=0.0000  max=0.3699  mean=0.0435
+  [10] BNF                        min=0.0000  max=0.3976  mean=0.0172
+  [11] SURPLUS                    min=0.0000  max=0.6077  mean=0.0547
+  [12] DETRENDED_SURPLUS          min=0.0000  max=0.4563  mean=0.0808
+  [13] FERTAG                     min=-0.0001  max=0.7041  mean=0.1065
+
+─── ALVOS (2 var) ───
+  [0] q_mm_dia         obs=11511193 (78.62%)  min=0.0000  max=245.8955  mean=0.9699
+  [1] NO3_mgNL         obs=293604 (2.01%)  min=0.0000  max=960.0000  mean=1.6516
+
+─── ATRIBUTOS (90 features) ───
+  min global: -123.4570
+  max global: 172935536.0000
+
+─── ARQUIVOS GERADOS ───
+  basin_list.txt: 16.0 KB
+  folds.npy: 3.7 KB
+  gage_id.npy: 7.2 KB
+  iwand_nitrogen.pkl: 893.9 MB
+  mapeamento_indice.csv: 19.5 KB
+  metadados_pickle.json: 4.0 KB
+  periodos.json: 0.2 KB

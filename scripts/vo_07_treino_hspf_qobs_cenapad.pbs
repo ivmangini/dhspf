@@ -1,0 +1,164 @@
+#!/bin/bash
+# =============================================================================
+# vo_07_treino_hspf_qobs_cenapad.pbs — Projeto dHSPF, frente vazão observada (D29–D33)
+# Treino do modelo de NO3-N sobre vazão observada (HspfQobs, M3) nas 911 bacias IWAND,
+# no CENAPAD (GPU), em segmentos com retomada por checkpoint (miggpu24h).
+#
+# Cópia adaptada de scripts/f1_03_treino_dhspf_iwand_cenapad.pbs (mesma retomada, mesmo
+# vigia de travamento, mesmas verificações). Mudanças:
+#   - CONFIG padrão config_dhspf_qobs_iwand; pickle derivado vo_06 (PKL = caminho completo);
+#   - saída modelo/saidas/n_vazao_obs/vo_07_<EXP>; checkpoints hspfqobs_ep*.pt;
+#   - verifica os arquivos novos (hspf_qobs.py, ponte, iwand_nitrogen_vo.yaml);
+#   - FIM múltiplo de save_epoch (5).
+# 2026-11-28: CKPT (prefixo do checkpoint; padrão hspfqobs; LSTM pura: cudnnlstmmodel) e
+#   NMUL=none (modelo sem física: não passa model.phy.nmul). Ex. LSTM de NO3:
+#   -v EXP=LSTM,CONFIG=config_lstm_no3_iwand,CKPT=cudnnlstmmodel,NMUL=none,INICIO=0,FIM=100
+# 2026-11-28: FOLD (0–4; opcional) = teste espacial por máscara: o NO3 das bacias do
+#   fold vira NaN no treino (observations.fold_sem_alvo; iwand_folds.py). Use um EXP por fold.
+# 2026-12-01: SEED (opcional) = semente do treino (override Hydra seed=SEED; padrão = a do
+#   config, 111111). Quando definida, entra na assinatura do experimento (experimento.txt);
+#   experimentos antigos, sem SEED, continuam retomáveis.
+# Teste no PC (2026-11-24): 1 época com batch 50 = 83 min (RTX 5050); a 1ª submissão
+# (INICIO=0 FIM=5) serve de pre-flight: mede s/iteração e min/época na fatia MIG.
+#
+# Variáveis (qsub -v): INICIO, FIM (obrigatórias); EXP (padrão M3), BATCH (padrão 400),
+# NMUL (padrão 4), CONFIG, PKL (opcionais). Todos os segmentos de um EXP devem usar
+# os mesmos BATCH/NMUL/CONFIG/PKL (experimento.txt).
+# Submissão: ver claude/dhspf_log_n_vazao_obs.md.
+# =============================================================================
+
+set -uo pipefail
+trap 'echo "CODIGO_FINAL=$?"' EXIT
+
+RAIZ="$HOME/projetos/HSPF"
+PY="$HOME/.conda/cenapad_miniconda3/envs/dhspf_cenapad/bin/python"
+DMG="$RAIZ/modelo/generic_deltamodel-master"
+DADOS="$RAIZ/dados/02_modelo_input"   # gage_id.npy e folds.npy
+PKL="${PKL:-$RAIZ/modelo/saidas/n_vazao_obs/vo_06_pickle/iwand_nitrogen_vo.pkl}"
+EXP="${EXP:-M3}"
+BATCH="${BATCH:-400}"
+NMUL="${NMUL:-4}"
+CONFIG="${CONFIG:-config_dhspf_qobs_iwand}"
+CKPT="${CKPT:-hspfqobs}"
+SAIDA="$RAIZ/modelo/saidas/n_vazao_obs/vo_07_${EXP}"
+MODELOS="$SAIDA/model"
+INICIO="${INICIO:?defina INICIO}"
+FIM="${FIM:?defina FIM}"
+JOB="${PBS_JOBID:-manual}"
+
+export OMP_NUM_THREADS="${NCPUS:-8}" MKL_NUM_THREADS="${NCPUS:-8}" OPENBLAS_NUM_THREADS="${NCPUS:-8}"
+
+FOLD="${FOLD:-}"
+SEED="${SEED:-}"
+echo "JOB=$JOB EXP=$EXP FOLD=${FOLD:-nenhum} SEED=${SEED:-config} CONFIG=$CONFIG PKL=$PKL BATCH=$BATCH NMUL=$NMUL INICIO=$INICIO FIM=$FIM NCPUS=${NCPUS:-?}"
+date -Iseconds
+hostname
+
+# ---- verificações antes do treino -------------------------------------------
+if [ $((FIM % 5)) -ne 0 ] || [ "$FIM" -le "$INICIO" ]; then
+    echo "ERRO: FIM deve ser múltiplo de 5 e maior que INICIO"; exit 2
+fi
+for f in "$PKL" "$DADOS/gage_id.npy" "$DADOS/folds.npy" \
+         "$DMG/src/dmg/core/data/loaders/iwand_loader.py" \
+         "$DMG/conf/${CONFIG}.yaml" \
+         "$DMG/src/dmg/models/phy_models/hspf_qobs.py" "$DMG/src/dmg/core/data/samplers/iwand_sampler.py" \
+         "$RAIZ/modelo/dhspf/src/dhspf/models/hspf/hspf_qobs.py" "$RAIZ/modelo/dhspf/src/dhspf/models/hspf/pqual.py" \
+         "$DMG/conf/observations/iwand_nitrogen_vo.yaml"; do
+    if [ ! -s "$f" ]; then echo "ERRO: ausente ou vazio: $f"; exit 2; fi
+done
+sha256sum "$PKL"
+
+# ---- consistência do experimento entre segmentos ----
+mkdir -p "$SAIDA"
+ASSIN="BATCH=$BATCH NMUL=$NMUL CONFIG=$CONFIG PKL=$PKL FOLD=${FOLD:-nenhum}"
+[ -n "$SEED" ] && ASSIN="$ASSIN SEED=$SEED"
+if [ -s "$SAIDA/experimento.txt" ]; then
+    if [ "$(cat "$SAIDA/experimento.txt")" != "$ASSIN" ]; then
+        echo "ERRO: $SAIDA foi criado com '$(cat "$SAIDA/experimento.txt")', pedido '$ASSIN'"; exit 2
+    fi
+elif [ "$INICIO" -eq 0 ]; then
+    echo "$ASSIN" > "$SAIDA/experimento.txt"
+else
+    echo "ERRO: INICIO=$INICIO mas falta $SAIDA/experimento.txt"; exit 2
+fi
+
+if [ "$INICIO" -eq 0 ]; then
+    if ls "$MODELOS"/${CKPT}_ep*.pt >/dev/null 2>&1; then
+        echo "ERRO: INICIO=0, mas já existem checkpoints em $MODELOS (não sobrescrever)"; exit 2
+    fi
+else
+    for f in "$MODELOS/${CKPT}_ep${INICIO}.pt" "$MODELOS/trainer_state_ep${INICIO}.pt" \
+             "$MODELOS/normalization_statistics.json"; do
+        if [ ! -s "$f" ]; then echo "ERRO: falta para retomar: $f"; exit 2; fi
+        sha256sum "$f"
+    done
+fi
+
+"$PY" - <<'EOF' || exit 3
+import torch
+assert torch.cuda.is_available(), "CUDA indisponível"
+p = torch.cuda.get_device_properties(0)
+print(f"GPU: {p.name}; VRAM {p.total_memory/1e9:.2f} GB; torch {torch.__version__}")
+EOF
+
+# ---- treino -------------------------------------------------------------------
+cd "$DMG" || exit 3
+# Diagnóstico de travamento (20261119; job 1040899 parou ~8 h sem erro na época 26):
+#  - PYTHONFAULTHANDLER=1: com SIGABRT, o Python escreve a pilha de chamadas no .e;
+#  - vigia: se training_log.csv (1 linha/iteração) ficar VIGIA_MIN minutos
+#    sem atualizar, salva nvidia-smi, manda SIGABRT ao Python e o job sai com erro
+#    (o afterok não dispara o segmento seguinte). Não altera o experimento.
+export PYTHONFAULTHANDLER=1
+EXTRA=()
+[ -n "$FOLD" ] && EXTRA+=("observations.fold_sem_alvo=$FOLD")
+[ "$NMUL" != "none" ] && EXTRA+=("model.phy.nmul=$NMUL")
+[ -n "$SEED" ] && EXTRA+=("seed=$SEED")
+VIGIA_MIN="${VIGIA_MIN:-30}"
+T0=$(date +%s)
+"$PY" -u -m dmg --config-name "$CONFIG" \
+    mode=train \
+    "output_dir=$SAIDA" \
+    "run_dir=$SAIDA/hydra/$JOB" \
+    model_dir=null \
+    "observations.data_path=$PKL" \
+    "observations.gage_info=$DADOS/gage_id.npy" \
+    "observations.folds_path=$DADOS/folds.npy" \
+    "train.start_epoch=$INICIO" \
+    "train.epochs=$FIM" \
+    "train.batch_size=$BATCH" \
+    "${EXTRA[@]}" &
+PYPID=$!
+(
+    while kill -0 "$PYPID" 2>/dev/null; do
+        sleep 600
+        REF=$T0
+        if [ -f "$SAIDA/training_log.csv" ]; then
+            M=$(stat -c %Y "$SAIDA/training_log.csv"); [ "$M" -gt "$REF" ] && REF=$M
+        fi
+        PARADO=$(( ($(date +%s) - REF) / 60 ))
+        if [ "$PARADO" -ge "$VIGIA_MIN" ] && kill -0 "$PYPID" 2>/dev/null; then
+            echo "VIGIA: training_log.csv sem atualizar há $PARADO min; $(date -Iseconds)"
+            nvidia-smi > "$SAIDA/vigia_nvidia_smi_${JOB}.txt" 2>&1
+            kill -ABRT "$PYPID"; sleep 120; kill -9 "$PYPID" 2>/dev/null
+            break
+        fi
+    done
+) &
+VPID=$!
+wait "$PYPID"
+RC=$?
+kill "$VPID" 2>/dev/null
+echo "dmg retornou $RC"
+if [ "$RC" -ne 0 ]; then echo "ERRO: dmg saiu com código $RC (137 = morto por memória)"; exit 6; fi
+
+# ---- verificações depois do treino (o dMG pode capturar exceções e sair 0) ----
+[ -s "$SAIDA/training_log.csv" ] && cp "$SAIDA/training_log.csv" "$SAIDA/training_log_ep$((INICIO+1))_${FIM}.csv"
+for f in "$MODELOS/${CKPT}_ep${FIM}.pt" "$MODELOS/trainer_state_ep${FIM}.pt" "$MODELOS/normalization_statistics.json"; do
+    if [ ! -s "$f" ]; then echo "ERRO: não encontrado após o treino: $f"; exit 4; fi
+done
+sha256sum "$MODELOS/${CKPT}_ep${FIM}.pt" "$MODELOS/trainer_state_ep${FIM}.pt" "$MODELOS/normalization_statistics.json"
+ULT=$(awk -F, 'NR>1 && $1+0>m {m=$1+0} END {print m+0}' "$SAIDA/training_log.csv")
+echo "última época no training_log.csv: $ULT"
+if [ "$ULT" -ne "$FIM" ]; then echo "ERRO: log termina na época $ULT, esperado $FIM"; exit 5; fi
+echo "TREINO_CONCLUIDO: épocas $((INICIO+1))–$FIM"
+date -Iseconds

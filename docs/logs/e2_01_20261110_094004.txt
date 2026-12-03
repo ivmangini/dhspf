@@ -1,0 +1,41 @@
+e2_01_diagnostico_clima.py — 2026-11-10 09:38:49
+Arquivos de clima: 1877
+
+[1] ESTATÍSTICAS POR VARIÁVEL (todos os postos, todos os dias)
+variavel     min  mediana_das_medianas      media     max  n_negativos faixa_plausivel  n_fora_da_faixa
+    APCP       0                 0.086    2.84467 389.594            0          0..500                0
+   DLWRF  99.578               318.846    320.051  494.14            0         50..550                0
+   DSWRF   12.19               182.768    186.389 431.428            0          0..450                0
+    PRES 65483.7               98380.3    96822.1  104828            0   50000..110000                0
+     TMP -38.381                12.504    12.9176  39.564      4461675         -50..50                0
+CONVfrac       0                     0  0.0761215       1            0            0..1                0
+    UGRD -15.883                 0.711   0.647814  17.944     12127712         -30..30                0
+    VGRD -16.037                   0.4   0.431582  22.658     13159283         -30..30                0
+    SPFH       0                 0.007 0.00816811   0.024            0         0..0.04                0
+   PEVAP -13.395                 4.116    4.49562  26.385       291135         -20..30                0
+    CAPE       0                 5.573    276.803 5781.26            0         0..8000                0
+
+[2] CONFERÊNCIA DE UNIDADES (pelos valores; distribuição entre os postos)
+  chuva anual (mm/ano), se APCP = mm/dia: p1 370 | mediana 1102 | p99 1584
+  PEVAP anual (mm/ano), se PEVAP = mm/dia: p1 1076 | mediana 1599 | p99 2444
+  temperatura média (°C?): p1 2.7 | mediana 11.9 | p99 24.2
+  pressão média (Pa?): p1 72512 | mediana 98397 | p99 101713
+  radiação de onda curta média (W/m²?): p1 153.8 | mediana 185.1 | p99 231.9
+
+[3] CONSISTÊNCIA DA UMIDADE (de SPFH, PRES e TMP diários)
+  UR mediana por posto: p1 0.45 | mediana 0.73 | p99 0.82
+  dias com UR > 100%: total 687.388 (2.28% dos dias); > 105%: 379.599
+  ponto de orvalho − temperatura, mediana por posto (°C): p1 -11.3 | mediana -4.8 | p99 -3.0
+  dias com ponto de orvalho > temperatura: 687.388
+  postos com SPFH gravada só com 3 casas decimais: 1877 de 1877
+  valores distintos de SPFH por posto: p1 10 | mediana 21 | p99 24
+  dias com SPFH = 0 (arredondamento): 43.479 em 1093 postos
+
+[4] OUTROS
+  PEVAP negativo: 291.135 dias em 1657 postos
+  velocidade do vento (da média diária das componentes), média por posto (m/s): p1 2.33 | mediana 3.47 | p99 4.98
+  ATENÇÃO: velocidade calculada de componentes JÁ MÉDIAS no dia subestima a velocidade
+  média real (direções opostas se cancelam). Tamanho do efeito: não medido (exigiria dados horários).
+
+Tabelas: C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e2_clima\e2_01_estatisticas_variaveis.csv
+        C:\Users\Ivan\Desktop\HSPF\dados\01_intermediarios\e2_clima\e2_01_resumo_por_posto.csv

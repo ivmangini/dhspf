@@ -1,0 +1,7 @@
+bacia 199 isolada: grad nao finito = 0 de 8760
+LZRAT: min 0.03211  max 161.5
+
+DIVISN (2 chamadas por dia: linha I e linha II). Colunas: |IMIN| |IMAX| |MSUPY| |IMAX-IMIN| |MSUPY-IMIN|
+maximos: ['2.7e+12', '1.64e+13', '1.58', '1.37e+13', '2.7e+12']
+minimos: ['3.32e-09', '2.01e-08', '0', '1.68e-08', '3.32e-09']
+chamadas suspeitas (nao finito, > 1e18, ou IMAX-IMIN < 1e-20): 0
