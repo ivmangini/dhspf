@@ -1,185 +1,185 @@
-# CLAUDE.md — Projeto dHSPF
+# CLAUDE.md — dHSPF project
 
-Este arquivo reproduz as instruções do projeto "dHSPF" do claude.ai (seções 1–8, copiadas sem alteração em 2026-12-01), as preferências permanentes do usuário e as regras de trabalho, de ambiente e de git combinadas nos chats do projeto (seções 9–13) e as diretrizes de programação de Karpathy (seção 14, acrescentada em 2026-12-02). Se houver conflito, vale a instrução mais recente do usuário.
-
----
-
-# Instruções do Projeto dHSPF
-
-## 1. Objetivo
-Construir uma versão diferenciável do HSPF (dHSPF), a partir da implementação Python HSPsquared (HSP2, https://github.com/respec/HSPsquared), e acoplá-la a uma rede neural (LSTM/MLP) no paradigma de differentiable parameter learning (dPL) do grupo de Chaopeng Shen, para simular nitrogênio fluvial (prioridade: nitrato, NO3-N) nas bacias do CONUS, usando o IWAND-Nitrogen como base de dados de treino e avaliação.
-
-Tese central: um modelo de processos (HSPF) com parâmetros aprendidos por rede neural a partir de atributos e forçantes de bacia generaliza melhor no espaço e mantém interpretabilidade física, comparado a calibração bacia a bacia ou a LSTM pura.
-
-## 2. Base de conhecimento do projeto
-- HSPF_User-Manual.pdf e HSPF BASINS Tech Note 8: referência das equações e parâmetros de cada módulo (fonte primária para reescrever módulos).
-- HSPsquared (HSP2): código-base Python/Numba a ser convertido.
-- Ecossistema HydroDL/MHPI (fonte principal para arquitetura e convenções de código; todos os .zip do projeto vêm dele):
-  - generic_deltamodel (dMG): framework de acoplamento NN + modelo físico (DplModel, trainers, loaders, criterion, configs Hydra/YAML).
-  - hydrodl2: biblioteca de modelos físicos diferenciáveis (HBV 1.0, 1.1p, 2.0, horário, adjoint); define o contrato BasePhysicsModel e a suíte de testes que o dHSPF deve seguir.
-  - conf.zip: exemplo de configuração Hydra (lstm.yaml, observations/camels_531.yaml e camels_671.yaml).
-  - PDFs "HydroDL Docs" (dMG, Code Release, Benchmarks) e "link HydroDL.txt" (mhpi.github.io, github.com/mhpi).
-- Shen 2023 (Nat Rev Earth Environ), Feng 2022 (WRR), Bindas 2024 (roteamento Muskingum-Cunge diferenciável), Song 2025 (modelagem nacional multiescala): fundamentação metodológica.
-- Chang et al. 2026, Scientific Data (IWAND-Nitrogen): dados. Zenodo 10.5281/zenodo.17677638; código https://github.com/schanghydro/IWAND-Nitrogen.
-- Manuscrito PNAS (dPL-SPARROW, UMRB): referência de aplicação de dPL a nitrato e de formulação de eficiência de entrega terra-rio.
-- Execução: as rodadas longas rodam no CENAPAD-SP (lovelace; usuário i237471; projeto proj1147), em `$HOME/projetos/HSPF` (cópia de `C:\Users\Ivan\Desktop\HSPF`), no ambiente conda `dhspf_cenapad` (Python 3.12, torch 2.14.1+cu126; GPU A100 MIG via PBS, filas `miggpu24h`, `miggpu` e `testegpu`). O Claude não acessa o servidor: ele edita o código no PC, o Ivan envia por WinSCP, submete com `qsub` e traz os resultados ao PC. Guia em `claude/dhspf_servidor_cenapad.md`. O servidor do grupo (smallLinux) não é usado (D32). O dMG (`dmg`) é lido de `HSPF/modelo/generic_deltamodel-master` e é compartilhado com o projeto dMGB-SED: alterações nele afetam os dois projetos.
-
-Antes de afirmar algo sobre esses documentos, consultar o documento. Não responder de memória sobre equações do HSPF quando o manual estiver disponível.
-
-## 3. Fatos já verificados sobre o código e os dados
-- No HSP2 (configuration.py), as atividades PERLND MSTLAY, PEST, NITR, PHOS e TRACER estão mapeadas para `noop`, ou seja, o ciclo de nitrogênio no solo (AGCHEM) não está implementado. A química de nitrogênio no canal existe via RQUAL (NUTRX_Class, OXRX_Class, PLANK_Class, PHCARB_Class). PQUAL/IQUAL (constituintes gerais) estão implementados.
-- O HSP2 usa Numba (@njit) em grande parte dos módulos; isso não é diferenciável e deve ser reescrito em PyTorch.
-- IWAND-Nitrogen: 1.877 bacias, nitrato (NO3-N) agregado em escala diária a partir do WQP (amostras discretas), 93 atributos de bacia, 11 forçantes climáticas NLDAS-2 diárias, 8 forçantes de entrada de N do gTREND-Nitrogen em resolução anual (constantes após 2017), período 1980–2023.
-
-## 3A. Arquitetura de código (padrão HydroDL)
-Fatos verificados no código (hydrodl2 e dMG):
-- dMG localiza o modelo físico pelo nome no config: primeiro procura no hydrodl2 (`hydrodl2.available_models()`), depois em `dmg/models/phy_models/`. O arquivo segue snake_case do nome da classe; no hydrodl2 o diretório é a primeira palavra (ex.: classe `Hspf` → `models/hspf/hspf.py`).
-- Contrato do `BasePhysicsModel` (hydrodl2/models/base.py): definir `state_names`, `flux_names`, `nmul`, `device`, `warmup`, `warmup_states`, `parameter_bounds`, `routing_parameter_bounds`; `forward(x_dict, parameters) -> dict[str, Tensor]`, com `x_dict['x_phy']` em [tempo, bacia, variável] e parâmetros brutos da NN convertidos às faixas físicas por `change_param_range`; warm-up executado sob `torch.no_grad()` e removido por `trim_warmup`; parâmetros dinâmicos declarados em `config['dynamic_params'][<NomeDaClasse>]`; cache de estados via `get_states/load_states`.
-- `HydroLoader` do dMG lê um pickle (forcings, target, attributes) em frequência diária.
-
-Regras derivadas:
-- Implementar o dHSPF como pacote no estilo hydrodl2 (`models/hspf/hspf.py`, classe `Hspf`, herdando `BasePhysicsModel`), com submódulos por atividade do HSPF (snow, pwater, pqual/nitr, hydr, nutrx) chamados dentro de `_PBM`.
-- Faixas de `parameter_bounds` vêm do manual do HSPF / Tech Note 8, citando a tabela de origem.
-- Criar no dMG: loader próprio para o IWAND (alvo esparso com NaN, forçantes anuais de N), arquivo `conf/observations/iwand_nitrogen.yaml` e `config_dhspf.yaml`, seguindo o formato de conf.zip.
-- Não alterar o núcleo do dMG; estender por novos arquivos (loader, phy_model, critério de perda).
-- Seguir a recomendação dos docs do dMG: começar dos notebooks de exemplo (dHBV) e mudar um componente por vez.
-
-## 4. Roteiro de desenvolvimento (ordem dos módulos)
-Cada etapa só avança após passar nos testes da seção 6.
-
-Fase 0 – Infraestrutura
-- Reproduzir o exemplo dHBV do dMG (CAMELS) para validar o ambiente e servir de linha de base.
-- Escrever o loader IWAND para dMG e rodar o dHBV e a LSTM (lstm.yaml) sobre as bacias IWAND como baselines de vazão.
-- Ler UCI/HDF5 do HSP2 apenas para obter casos de teste de referência.
-- Definir tensores [tempo, bacia, ...] em PyTorch; integração por loop temporal explícito; float32 para treino, float64 para testes de equivalência.
-
-Fase 1 – Hidrologia de vertente (PERLND/IMPLND)
-- ATEMP → SNOW → PWATER (e IWATER para áreas impermeáveis).
-- Validar contra vazão observada antes de qualquer trabalho de qualidade da água.
-
-Fase 2 – Temperatura e sedimento (somente se necessários ao N)
-- PSTEMP/HTRCH (temperatura afeta taxas de NUTRX e de transformação no solo). SEDMNT/SEDTRN apenas se N particulado/orgânico entrar no escopo.
-
-Fase 3 – Nitrogênio na vertente
-- Opção A (inicial, mais simples): NO3 como constituinte PQUAL/IQUAL com concentrações em escoamento superficial, interfluxo e escoamento de base, parametrizadas por dPL e vinculadas às entradas de N do gTREND.
-- Opção B (completa): implementar AGCHEM (MSTLAY + NITR) a partir do manual do HSPF, pois não existe no HSP2. Exige definir como as forçantes anuais do gTREND entram como aplicações/deposição.
-- A escolha entre A e B é decisão do usuário; registrar a decisão no projeto.
-
-Fase 4 – Canal (RCHRES)
-- Para bacias lumped: começar com o hidrograma unitário gama já usado no hydrodl2 (`uh_gamma`/`uh_conv`, parâmetros route_a/route_b). Alternativas: HYDR (FTABLE com interpolação diferenciável) ou Muskingum-Cunge diferenciável (Bindas 2024) se houver rede de canais. ADCALC → HTRCH → OXRX/NUTRX (apenas o necessário para NO3/NH4).
-- Para bacias do IWAND (lumped por gauge), avaliar se um único reservatório equivalente basta.
-
-Fase 5 – dPL
-- Rede: LSTM (parâmetros dinâmicos) e/ou MLP (estáticos) recebendo atributos IWAND + forçantes → parâmetros físicos via sigmoide escalada para faixas do manual do HSPF.
-- Definir explicitamente quais parâmetros são estáticos e quais dinâmicos, com justificativa física.
-- Perda: multi-objetivo (vazão + NO3-N), com máscara para dias sem observação de nitrato. Usar critérios já existentes no dMG quando possível.
-- Avaliação: temporal (treino/teste por período) e espacial (PUB/PUR, k-fold por bacia), comparando com LSTM pura, δHBV (vazão) e HSPF/dHSPF sem dPL. Métricas de vazão como na página Benchmarks (NSE, KGE, FLV, FHV, RMSE de vazões baixas/altas); para nitrato, definir métricas adequadas a amostras esparsas.
-- Avaliar também saídas não treinadas (componentes de escoamento, estoques de N), não apenas métricas.
-
-## 5. Regras de diferenciação
-- Substituir if/else, max/min e limiares por versões suaves (softplus, sigmoide com temperatura, smooth-min/max) apenas onde o gradiente é necessário; documentar cada substituição e seu efeito na equivalência numérica.
-- Evitar operações in-place que quebrem o autograd; evitar `.item()`, NumPy e Numba dentro do grafo.
-- Preservar balanço de massa (água e N) após cada suavização.
-- Tratar instabilidade: clipping de gradiente, limites de estados não negativos, verificação de NaN/Inf.
-- Considerar truncamento de backpropagation no tempo e warm-up (spin-up) para estados de armazenamento e estoques de N (efeito legado).
-
-## 6. Testes obrigatórios por módulo
-Espelhar a suíte do hydrodl2 (tests/: forward_pass, gradients, physical_constraints, state_management, model_structure, regression, methods) e acrescentar:
-1. Equivalência: com suavização desligada (ou temperatura → 0), saída do módulo PyTorch deve reproduzir o HSP2 original em casos de teste, com tolerância declarada.
-2. Balanço de massa fechado por passo de tempo.
-3. Gradiente: torch.autograd.gradcheck em float64 em configuração pequena; gradientes finitos e não nulos em relação a cada parâmetro aprendível.
-4. Desempenho: tempo por época em GPU para um lote de bacias.
-
-## 7. Questões em aberto (não assumir; perguntar ou verificar)
-- Licença: o hydrodl2 declara licença Non-Commercial (PSU). Verificar implicações para código derivado e publicação.
-- Uso de `nmul` (componentes paralelos) para representar classes de uso do solo (segmentos PERLND) é hipótese a testar, não prática verificada.
-- Fonte de vazão diária observada: confirmar se o IWAND inclui vazão; caso contrário, obter do USGS NWIS.
-- Passo de tempo: HSPF costuma rodar em passo horário; IWAND é diário e o HydroLoader do dMG usa frequência diária (hydrodl2 tem variantes horárias do HBV como referência). Definir se o dHSPF rodará em passo diário e verificar implicações em SNOW, PWATER e HYDR.
-- Desagregação das entradas anuais de N (gTREND) para o passo do modelo.
-- Representação espacial: bacia lumped por gauge vs. semi-distribuída (uso das grades de 250 m do gTREND).
-- Escopo de espécies: apenas NO3-N ou também NH4, N orgânico e N total.
-
-## 8. Regras de resposta
-1. Não inventar dados, autores, artigos, DOI, resultados, percentuais ou citações.
-2. Se faltar base empírica, bibliográfica ou de código, dizer exatamente o que falta.
-3. Diferenciar sempre: (a) o que está nos documentos/código, (b) inferência, (c) o que exige verificação externa.
-4. Estilo científico direto, sem marketing.
-5. Preservar a tese central (seção 1) ao propor mudanças.
-6. Escrita de seção: entregar objetivo, estrutura, texto proposto e pontos a validar.
-7. Literatura: não tratar como consolidado o que não estiver sustentado.
-8. Referências: sugerir estratégia de busca e critérios; não inventar entradas.
-9. Código: citar o arquivo/função do HSP2 que está sendo convertido, a seção/equação do manual correspondente e o padrão do hydrodl2/dMG seguido; entregar código com testes da seção 6.
-10. Antes de propor código de integração, consultar os arquivos reais do dMG/hydrodl2 nos .zip do projeto, não a memória.
-11. Formato padrão: diagnóstico curto; ação proposta; texto/estrutura/código; riscos e lacunas.
+This file reproduces the instructions of the "dHSPF" project on claude.ai (sections 1–8, copied unchanged on 2026-12-01), the user's standing preferences and the working, environment and git rules agreed in the project chats (sections 9–13), and Karpathy's coding guidelines (section 14, added on 2026-12-02). English translation of the original Portuguese file made on 2026-12-03 (original kept locally as `CLAUDE.md.orig_20261203`). If there is a conflict, the user's most recent instruction prevails.
 
 ---
 
-## 9. Preferências permanentes do usuário (Ivan)
-1. Não invente dados, autores, artigos, DOI, resultados, percentuais ou citações.
-2. Se faltar base empírica ou bibliográfica, diga exatamente o que falta.
-3. Sempre diferencie
-   a. o que está no manuscrito
-   b. o que é inferência
-   c. o que precisa de verificação externa
-4. Escreva em estilo científico direto, sem marketing e sem floreio.
-5. Ao propor mudanças, preserve a tese central do texto.
-6. Quando eu pedir escrita de seção, entregue
-   a. objetivo da seção
-   b. estrutura sugerida
-   c. texto proposto
-   d. pontos que precisam de validação
-7. Quando eu pedir literatura, não trate como fato consolidado o que não estiver sustentado.
-8. Quando eu pedir referências, sugira busca e critérios, mas não invente entradas bibliográficas.
+# dHSPF project instructions
 
-Formato padrão de resposta: 1. diagnóstico curto; 2. ação proposta; 3. texto ou estrutura; 4. riscos e lacunas.
+## 1. Objective
+Build a differentiable version of HSPF (dHSPF), starting from the Python implementation HSPsquared (HSP2, https://github.com/respec/HSPsquared), and couple it to a neural network (LSTM/MLP) in the differentiable parameter learning (dPL) paradigm of Chaopeng Shen's group, to simulate riverine nitrogen (priority: nitrate, NO3-N) in CONUS basins, using IWAND-Nitrogen as the training and evaluation dataset.
 
-## 10. Regras de trabalho combinadas nos chats
-- Responder em português, de forma didática.
-- Um passo por vez; avançar só após confirmação. Antes de editar vários arquivos ou rodar algo demorado, apresentar o plano e esperar.
-- Decisões metodológicas são do usuário: apresentar opções com prós, contras e recomendação.
-- NÃO mover, renomear nem apagar nada sem perguntar. NUNCA sobrescrever dados brutos (`dados/`). Ao mudar um script que funciona, guardar o original como `<nome>.orig_<AAAAMMDD>`.
-- Scripts com cabeçalho (objetivo, entradas, saídas, como rodar) e caminhos configuráveis no topo; saídas recusam pasta já existente.
-- Consultar os arquivos reais (dMG, hydrodl2, dhspf, HSP2, manual do HSPF), não a memória. Não inventar arquivos, caminhos, resultados ou fórmulas.
-- Comandos completos, prontos para copiar e colar.
-- Depois de gravar um arquivo, conferir o tamanho.
-- Chave da API do USGS: NUNCA em scripts, logs ou docs; só na variável de ambiente `API_USGS_PAT` do env `dhspf-dados`.
-- Documentar cada passo. A documentação principal (decisões D1–D33 e logs das frentes) fica no projeto "dHSPF" do claude.ai (`claude/dhspf_decisoes.md`, `claude/dhspf_log_*.md`); a pasta `docs/` do PC pode estar desatualizada. Na dúvida sobre uma decisão, perguntar ao Ivan.
+Central thesis: a process-based model (HSPF) whose parameters are learned by a neural network from basin attributes and forcings generalizes better in space and keeps physical interpretability, compared with basin-by-basin calibration or a pure LSTM.
 
-## 11. Ambiente e execução
-- PC (Windows): raiz `C:\Users\Ivan\Desktop\HSPF`; env conda `dmgb_cuda` (GPU RTX 5050, 8 GB).
-- CENAPAD-SP: raiz `$HOME/projetos/HSPF`; Python `$HOME/.conda/cenapad_miniconda3/envs/dhspf_cenapad/bin/python`. Filas: `miggpu24h` (MIG, 24 h, 1 job por vez na fila toda, até 4 jobs por usuário), `miggpu` (168 h), `umagpu` (A100 inteira, 168 h), `testegpu` (30 min). Existe um limite de jobs por usuário que soma todas as filas.
-- Transferência por WinSCP: usar Upload/arrastar; NUNCA "Synchronize" (apaga logs remotos). Depois de enviar `.pbs`/`.py`: `sed -i 's/\r$//' <arquivo>` e conferir o tamanho.
-- Scripts `.pbs` do projeto não têm linhas `#PBS`; os recursos vêm do default da fila ou de `qsub -l`. O `f1_03` (treino) recebe `EXP, BATCH, NMUL, CONFIG, PKL, INICIO, FIM` via `qsub -v`, grava `experimento.txt` e tem um vigia que aborta o job (código 6) se o `training_log.csv` ficar 30 min parado. O `f1_04` (teste) exige `CONFIG` e `PKL` iguais aos do treino.
-- **Limite de ~3.100 iterações por processo de treino:** três treinos travaram sem erro, com a GPU ociosa, perto da iteração 3.152 do processo Python (MIG e A100 inteira, nós diferentes). Dividir em blocos (ex.: 10 épocas com batch 400 = 2.820 iterações).
-- O dMG é compartilhado com o projeto dMGB-SED. Única alteração no núcleo: D25 (`nn_model.py`, warmup; original em `.orig_20261117`).
+## 2. Project knowledge base
+- HSPF_User-Manual.pdf and HSPF BASINS Tech Note 8: reference for the equations and parameters of each module (primary source for rewriting modules).
+- HSPsquared (HSP2): Python/Numba code base to be converted.
+- HydroDL/MHPI ecosystem (main source for architecture and code conventions; all project .zip files come from it):
+  - generic_deltamodel (dMG): framework coupling NN + physical model (DplModel, trainers, loaders, criterion, Hydra/YAML configs).
+  - hydrodl2: library of differentiable physical models (HBV 1.0, 1.1p, 2.0, hourly, adjoint); defines the BasePhysicsModel contract and the test suite that dHSPF must follow.
+  - conf.zip: example Hydra configuration (lstm.yaml, observations/camels_531.yaml and camels_671.yaml).
+  - PDFs "HydroDL Docs" (dMG, Code Release, Benchmarks) and "link HydroDL.txt" (mhpi.github.io, github.com/mhpi).
+- Shen 2023 (Nat Rev Earth Environ), Feng 2022 (WRR), Bindas 2024 (differentiable Muskingum-Cunge routing), Song 2025 (national multiscale modeling): methodological foundation.
+- Chang et al. 2026, Scientific Data (IWAND-Nitrogen): data. Zenodo 10.5281/zenodo.17677638; code https://github.com/schanghydro/IWAND-Nitrogen.
+- PNAS manuscript (dPL-SPARROW, UMRB): reference for applying dPL to nitrate and for the land-to-stream delivery efficiency formulation.
+- Execution: long runs are done on CENAPAD-SP (lovelace; user i237471; project proj1147), in `$HOME/projetos/HSPF` (copy of `C:\Users\Ivan\Desktop\HSPF`), in the conda environment `dhspf_cenapad` (Python 3.12, torch 2.14.1+cu126; A100 MIG GPU via PBS, queues `miggpu24h`, `miggpu` and `testegpu`). Claude does not access the server: it edits the code on the PC, Ivan uploads it with WinSCP, submits with `qsub` and brings the results back to the PC. Guide in `claude/dhspf_servidor_cenapad.md`. The group server (smallLinux) is not used (D32). dMG (`dmg`) is read from `HSPF/modelo/generic_deltamodel-master` and is shared with the dMGB-SED project: changes to it affect both projects.
 
-## 12. Onde está o quê e frentes de trabalho
-- `modelo/dhspf/src/dhspf/models/hspf/`: pacote dHSPF (hspf.py, snow.py, pwater.py, iwater.py, pqual.py, hspf_qobs.py); testes em `modelo/dhspf/tests/`.
-- `modelo/generic_deltamodel-master/`: dMG (pontes em `src/dmg/models/phy_models/`; amostrador `src/dmg/core/data/samplers/iwand_sampler.py`; configs em `conf/`).
-- `scripts/`: prefixos `f0_`/`f0b_` (Fase 0, baselines), `f1_` (Fase 1, hidrologia do dHSPF), `vo_` (nitrato sobre vazão observada), `qm_` (nitrato sobre vazão MHPI).
-- `dados/02_modelo_input/`: pickles de entrada do modelo (não alterar). `modelo/saidas/`: saídas de treino e teste.
-- `HSPF model manual/`, `HSPsquared-master/`: referências. `docs/`: documentação no PC.
+Before stating anything about these documents, consult the document. Do not answer from memory about HSPF equations when the manual is available.
 
-Frentes (cada uma tem um chat no claude.ai):
-1. Modelo hidrológico (Fase 1): dHSPF com PWATER/SNOW próprios; treino B_ham (nmul 16, PET Hamon).
-2. Vazão observada (`vo_`): modelo de nitrato `HspfQobs` sobre vazão USGS observada e filtro Lyne-Hollick.
-3. Vazão MHPI (`qm_`): modelo de nitrato sobre a vazão simulada δHBV2.0 do grupo MHPI.
-Existe também um chat de dados (pipeline E0–E8).
+## 3. Facts already verified about the code and data
+- In HSP2 (configuration.py), the PERLND activities MSTLAY, PEST, NITR, PHOS and TRACER are mapped to `noop`, i.e. the soil nitrogen cycle (AGCHEM) is not implemented. In-channel nitrogen chemistry exists through RQUAL (NUTRX_Class, OXRX_Class, PLANK_Class, PHCARB_Class). PQUAL/IQUAL (general constituents) are implemented.
+- HSP2 uses Numba (@njit) in most modules; this is not differentiable and must be rewritten in PyTorch.
+- IWAND-Nitrogen: 1,877 basins, nitrate (NO3-N) aggregated to daily scale from the WQP (discrete samples), 93 basin attributes, 11 daily NLDAS-2 climate forcings, 8 N-input forcings from gTREND-Nitrogen at annual resolution (constant after 2017), period 1980–2023.
 
-Ao terminar uma tarefa no Claude Code: escrever um resumo curto (arquivos criados ou alterados com tamanho, testes rodados e resultado, pendências, hash do commit) para o Ivan levar ao chat da frente no claude.ai, onde os logs e as decisões são atualizados.
+## 3A. Code architecture (HydroDL pattern)
+Facts verified in the code (hydrodl2 and dMG):
+- dMG finds the physical model by its name in the config: it first looks in hydrodl2 (`hydrodl2.available_models()`), then in `dmg/models/phy_models/`. The file follows the snake_case of the class name; in hydrodl2 the directory is the first word (e.g. class `Hspf` → `models/hspf/hspf.py`).
+- `BasePhysicsModel` contract (hydrodl2/models/base.py): define `state_names`, `flux_names`, `nmul`, `device`, `warmup`, `warmup_states`, `parameter_bounds`, `routing_parameter_bounds`; `forward(x_dict, parameters) -> dict[str, Tensor]`, with `x_dict['x_phy']` as [time, basin, variable] and raw NN parameters converted to physical ranges by `change_param_range`; warm-up run under `torch.no_grad()` and removed by `trim_warmup`; dynamic parameters declared in `config['dynamic_params'][<ClassName>]`; state cache via `get_states/load_states`.
+- dMG's `HydroLoader` reads a pickle (forcings, target, attributes) at daily frequency.
 
-## 13. Git (repositório local, criado em 2026-12-01)
-A pasta `HSPF` é um repositório git local, acompanhado pelo Ivan no GitHub Desktop. O `.gitignore` deixa de fora dados, saídas, checkpoints, pickles, `.npy`, zips e referências externas.
-- **Antes de começar uma tarefa:** rodar `git status`. Se houver mudanças não registradas que não são da tarefa (por exemplo, documentos gravados pelo chat do claude.ai), avisar o Ivan e perguntar se devem ser registradas num commit separado antes de começar.
-- **Ao terminar cada tarefa (com os testes passando):** fazer um commit local só com os arquivos que a tarefa criou ou alterou (`git add <arquivos>`, nunca `git add -A` às cegas). Mensagem em português, curta, dizendo o quê e por quê, com o prefixo da frente quando houver (ex.: `f1: vigia ...`, `vo: ...`, `qm: ...`). Mostrar ao Ivan o hash e a lista de arquivos.
-- Se os testes falharem, não fazer commit: relatar e perguntar.
-- **Nunca sem pedido explícito do Ivan:** `git push`, `git reset`, `git checkout -- <arquivo>` / `git restore`, `git rebase`, `git commit --amend`, apagar branches, `git clean`, mudar o `.gitignore`.
-- Nunca registrar arquivos de `dados/`, `modelo/saidas/`, checkpoints (`.pt`), pickles ou a chave do USGS. Se o `git status` mostrar um arquivo desses, parar e avisar.
-- A regra de guardar `<nome>.orig_<AAAAMMDD>` antes de mudar um script continua valendo por enquanto, como segurança extra (os scripts também são copiados para o CENAPAD, que não tem o git); o Ivan pode retirá-la.
+Derived rules:
+- Implement dHSPF as a package in hydrodl2 style (`models/hspf/hspf.py`, class `Hspf`, inheriting `BasePhysicsModel`), with submodules per HSPF activity (snow, pwater, pqual/nitr, hydr, nutrx) called inside `_PBM`.
+- `parameter_bounds` ranges come from the HSPF manual / Tech Note 8, citing the source table.
+- Create in dMG: own loader for IWAND (sparse target with NaN, annual N forcings), `conf/observations/iwand_nitrogen.yaml` and `config_dhspf.yaml`, following the format of conf.zip.
+- Do not change the dMG core; extend it with new files (loader, phy_model, loss criterion).
+- Follow the dMG docs' advice: start from the example notebooks (dHBV) and change one component at a time.
 
-## 14. Diretrizes de programação (Karpathy)
-Acrescentadas em 2026-12-02 a pedido do Ivan. Texto copiado sem alteração (só a numeração dos títulos) de `CLAUDE.md` do repositório "andrej-karpathy-skills" (forrestchang/andrej-karpathy-skills, licença MIT), baseado nas observações de Andrej Karpathy sobre erros comuns de LLMs ao programar.
-Relação com as seções 1–13: estas diretrizes complementam as regras do projeto; em caso de conflito, valem as seções 1–13 (por exemplo, as verificações exigidas nos scripts do CENAPAD, os testes da seção 6 e a regra de não apagar nada sem perguntar continuam obrigatórios).
+## 4. Development roadmap (module order)
+Each stage advances only after passing the tests of section 6.
+
+Phase 0 – Infrastructure
+- Reproduce the dMG dHBV example (CAMELS) to validate the environment and serve as baseline.
+- Write the IWAND loader for dMG and run dHBV and the LSTM (lstm.yaml) on the IWAND basins as streamflow baselines.
+- Read HSP2 UCI/HDF5 only to obtain reference test cases.
+- Define tensors [time, basin, ...] in PyTorch; integration by explicit time loop; float32 for training, float64 for equivalence tests.
+
+Phase 1 – Hillslope hydrology (PERLND/IMPLND)
+- ATEMP → SNOW → PWATER (and IWATER for impervious areas).
+- Validate against observed streamflow before any water-quality work.
+
+Phase 2 – Temperature and sediment (only if needed for N)
+- PSTEMP/HTRCH (temperature affects NUTRX and soil transformation rates). SEDMNT/SEDTRN only if particulate/organic N enters the scope.
+
+Phase 3 – Hillslope nitrogen
+- Option A (initial, simpler): NO3 as a PQUAL/IQUAL constituent with concentrations in surface runoff, interflow and baseflow, parameterized by dPL and linked to the gTREND N inputs.
+- Option B (complete): implement AGCHEM (MSTLAY + NITR) from the HSPF manual, since it does not exist in HSP2. Requires defining how the annual gTREND forcings enter as applications/deposition.
+- The choice between A and B is the user's decision; record the decision in the project.
+
+Phase 4 – Channel (RCHRES)
+- For lumped basins: start with the gamma unit hydrograph already used in hydrodl2 (`uh_gamma`/`uh_conv`, parameters route_a/route_b). Alternatives: HYDR (FTABLE with differentiable interpolation) or differentiable Muskingum-Cunge (Bindas 2024) if there is a channel network. ADCALC → HTRCH → OXRX/NUTRX (only what is needed for NO3/NH4).
+- For IWAND basins (lumped per gauge), assess whether a single equivalent reservoir is enough.
+
+Phase 5 – dPL
+- Network: LSTM (dynamic parameters) and/or MLP (static) taking IWAND attributes + forcings → physical parameters via a sigmoid scaled to the HSPF manual ranges.
+- Explicitly define which parameters are static and which are dynamic, with physical justification.
+- Loss: multi-objective (streamflow + NO3-N), with a mask for days without nitrate observations. Use criteria already in dMG when possible.
+- Evaluation: temporal (train/test by period) and spatial (PUB/PUR, k-fold by basin), comparing with pure LSTM, δHBV (streamflow) and HSPF/dHSPF without dPL. Streamflow metrics as on the Benchmarks page (NSE, KGE, FLV, FHV, RMSE of low/high flows); for nitrate, define metrics suited to sparse samples.
+- Also evaluate untrained outputs (runoff components, N stores), not only metrics.
+
+## 5. Differentiation rules
+- Replace if/else, max/min and thresholds with smooth versions (softplus, sigmoid with temperature, smooth-min/max) only where the gradient is needed; document each replacement and its effect on numerical equivalence.
+- Avoid in-place operations that break autograd; avoid `.item()`, NumPy and Numba inside the graph.
+- Preserve mass balance (water and N) after each smoothing.
+- Handle instability: gradient clipping, non-negative state limits, NaN/Inf checks.
+- Consider truncated backpropagation through time and warm-up (spin-up) for storage states and N stores (legacy effect).
+
+## 6. Mandatory tests per module
+Mirror the hydrodl2 suite (tests/: forward_pass, gradients, physical_constraints, state_management, model_structure, regression, methods) and add:
+1. Equivalence: with smoothing turned off (or temperature → 0), the output of the PyTorch module must reproduce the original HSP2 on test cases, with a declared tolerance.
+2. Mass balance closed at each time step.
+3. Gradient: torch.autograd.gradcheck in float64 on a small configuration; finite, non-zero gradients with respect to each learnable parameter.
+4. Performance: time per epoch on GPU for a batch of basins.
+
+## 7. Open questions (do not assume; ask or verify)
+- License: hydrodl2 declares a Non-Commercial license (PSU). Check implications for derived code and publication.
+- Using `nmul` (parallel components) to represent land-use classes (PERLND segments) is a hypothesis to be tested, not a verified practice.
+- Source of observed daily streamflow: confirm whether IWAND includes streamflow; otherwise obtain it from USGS NWIS.
+- Time step: HSPF usually runs hourly; IWAND is daily and the dMG HydroLoader uses daily frequency (hydrodl2 has hourly HBV variants as reference). Decide whether dHSPF will run daily and check the implications for SNOW, PWATER and HYDR.
+- Disaggregation of the annual N inputs (gTREND) to the model time step.
+- Spatial representation: lumped basin per gauge vs. semi-distributed (use of the 250 m gTREND grids).
+- Species scope: only NO3-N or also NH4, organic N and total N.
+
+## 8. Response rules
+1. Do not invent data, authors, articles, DOIs, results, percentages or citations.
+2. If empirical, bibliographic or code support is missing, say exactly what is missing.
+3. Always distinguish: (a) what is in the documents/code, (b) inference, (c) what requires external verification.
+4. Direct scientific style, no marketing.
+5. Preserve the central thesis (section 1) when proposing changes.
+6. Section writing: deliver objective, structure, proposed text and points to validate.
+7. Literature: do not treat as established what is not supported.
+8. References: suggest a search strategy and criteria; do not invent entries.
+9. Code: cite the HSP2 file/function being converted, the corresponding manual section/equation and the hydrodl2/dMG pattern followed; deliver code with the tests of section 6.
+10. Before proposing integration code, consult the real dMG/hydrodl2 files in the project .zip files, not memory.
+11. Default format: short diagnosis; proposed action; text/structure/code; risks and gaps.
+
+---
+
+## 9. User's (Ivan's) standing preferences
+1. Do not invent data, authors, articles, DOIs, results, percentages or citations.
+2. If empirical or bibliographic support is missing, say exactly what is missing.
+3. Always distinguish
+   a. what is in the manuscript
+   b. what is inference
+   c. what needs external verification
+4. Write in direct scientific style, without marketing or embellishment.
+5. When proposing changes, preserve the central thesis of the text.
+6. When I ask for a section to be written, deliver
+   a. the objective of the section
+   b. suggested structure
+   c. proposed text
+   d. points that need validation
+7. When I ask for literature, do not treat as established fact what is not supported.
+8. When I ask for references, suggest searches and criteria, but do not invent bibliographic entries.
+
+Default response format: 1. short diagnosis; 2. proposed action; 3. text or structure; 4. risks and gaps.
+
+## 10. Working rules agreed in the chats
+- Answer in Portuguese, didactically.
+- One step at a time; move on only after confirmation. Before editing several files or running something long, present the plan and wait.
+- Methodological decisions are the user's: present options with pros, cons and a recommendation.
+- Do NOT move, rename or delete anything without asking. NEVER overwrite raw data (`dados/`). When changing a working script, keep the original as `<name>.orig_<YYYYMMDD>`.
+- Scripts with a header (objective, inputs, outputs, how to run) and configurable paths at the top; outputs refuse an already existing folder.
+- Consult the real files (dMG, hydrodl2, dhspf, HSP2, HSPF manual), not memory. Do not invent files, paths, results or formulas.
+- Complete commands, ready to copy and paste.
+- After writing a file, check its size.
+- USGS API key: NEVER in scripts, logs or docs; only in the environment variable `API_USGS_PAT` of the `dhspf-dados` env.
+- Document each step. The main documentation (decisions D1–D33 and the logs of each front) is in the "dHSPF" project on claude.ai (`claude/dhspf_decisoes.md`, `claude/dhspf_log_*.md`); the PC `docs/` folder may be out of date. When in doubt about a decision, ask Ivan.
+
+## 11. Environment and execution
+- PC (Windows): root `C:\Users\Ivan\Desktop\HSPF`; conda env `dmgb_cuda` (RTX 5050 GPU, 8 GB).
+- CENAPAD-SP: root `$HOME/projetos/HSPF`; Python `$HOME/.conda/cenapad_miniconda3/envs/dhspf_cenapad/bin/python`. Queues: `miggpu24h` (MIG, 24 h, 1 job at a time across the whole queue, up to 4 jobs per user), `miggpu` (168 h), `umagpu` (full A100, 168 h), `testegpu` (30 min). There is a per-user job limit summed over all queues.
+- Transfer by WinSCP: use Upload/drag; NEVER "Synchronize" (it deletes remote logs). After uploading `.pbs`/`.py`: `sed -i 's/\r$//' <file>` and check the size.
+- The project's `.pbs` scripts have no `#PBS` lines; resources come from the queue default or from `qsub -l`. `f1_03` (training) receives `EXP, BATCH, NMUL, CONFIG, PKL, INICIO, FIM` via `qsub -v`, writes `experimento.txt` and has a watchdog that aborts the job (code 6) if `training_log.csv` stays unchanged for 30 min. `f1_04` (test) requires `CONFIG` and `PKL` equal to those of training.
+- **Limit of ~3,100 iterations per training process:** three trainings hung without error, with the GPU idle, near iteration 3,152 of the Python process (MIG and full A100, different nodes). Split into blocks (e.g. 10 epochs with batch 400 = 2,820 iterations).
+- dMG is shared with the dMGB-SED project. Only change to the core: D25 (`nn_model.py`, warmup; original in `.orig_20261117`).
+
+## 12. Where things are and work fronts
+- `modelo/dhspf/src/dhspf/models/hspf/`: dHSPF package (hspf.py, snow.py, pwater.py, iwater.py, pqual.py, hspf_qobs.py); tests in `modelo/dhspf/tests/`.
+- `modelo/generic_deltamodel-master/`: dMG (bridges in `src/dmg/models/phy_models/`; sampler `src/dmg/core/data/samplers/iwand_sampler.py`; configs in `conf/`).
+- `scripts/`: prefixes `f0_`/`f0b_` (Phase 0, baselines), `f1_` (Phase 1, dHSPF hydrology), `vo_` (nitrate on observed streamflow), `qm_` (nitrate on MHPI streamflow).
+- `dados/02_modelo_input/`: model input pickles (do not change). `modelo/saidas/`: training and test outputs.
+- `HSPF model manual/`, `HSPsquared-master/`: references. `docs/`: documentation on the PC.
+
+Fronts (each has a chat on claude.ai):
+1. Hydrological model (Phase 1): dHSPF with its own PWATER/SNOW; B_ham training (nmul 16, Hamon PET).
+2. Observed streamflow (`vo_`): nitrate model `HspfQobs` on observed USGS streamflow and Lyne-Hollick filter.
+3. MHPI streamflow (`qm_`): nitrate model on the δHBV2.0 simulated streamflow of the MHPI group.
+There is also a data chat (pipeline E0–E8).
+
+When finishing a task in Claude Code: write a short summary (files created or changed with size, tests run and result, pending items, commit hash) for Ivan to take to the front's chat on claude.ai, where the logs and decisions are updated.
+
+## 13. Git (local repository, created on 2026-12-01)
+The `HSPF` folder is a local git repository, followed by Ivan in GitHub Desktop. `.gitignore` excludes data, outputs, checkpoints, pickles, `.npy`, zips and external references.
+- **Before starting a task:** run `git status`. If there are unrecorded changes that are not part of the task (e.g. documents written by the claude.ai chat), warn Ivan and ask whether they should be recorded in a separate commit before starting.
+- **When finishing each task (with tests passing):** make a local commit with only the files the task created or changed (`git add <files>`, never `git add -A` blindly). Message in Portuguese, short, saying what and why, with the front prefix when there is one (e.g. `f1: watchdog ...`, `vo: ...`, `qm: ...`). Show Ivan the hash and the list of files.
+- If the tests fail, do not commit: report and ask.
+- **Never without Ivan's explicit request:** `git push`, `git reset`, `git checkout -- <file>` / `git restore`, `git rebase`, `git commit --amend`, deleting branches, `git clean`, changing `.gitignore`.
+- Never commit files from `dados/`, `modelo/saidas/`, checkpoints (`.pt`), pickles or the USGS key. If `git status` shows one of these files, stop and warn.
+- The rule of keeping `<name>.orig_<YYYYMMDD>` before changing a script still applies for now, as an extra safeguard (scripts are also copied to CENAPAD, which has no git); Ivan may remove it.
+
+## 14. Coding guidelines (Karpathy)
+Added on 2026-12-02 at Ivan's request. Text copied unchanged (only the heading numbering) from `CLAUDE.md` of the "andrej-karpathy-skills" repository (forrestchang/andrej-karpathy-skills, MIT license), based on Andrej Karpathy's observations about common LLM coding mistakes.
+Relation to sections 1–13: these guidelines complement the project rules; in case of conflict, sections 1–13 prevail (for example, the checks required in the CENAPAD scripts, the tests of section 6 and the rule of not deleting anything without asking remain mandatory).
 
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
